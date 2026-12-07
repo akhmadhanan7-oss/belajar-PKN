@@ -1,0 +1,4173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Belajar PKn Seru 3D — Buku Cerita Pancasila SD</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Three.js untuk Panggung 3D Interaktif -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      /* Palet Kertas Gambar & Kerajinan Kayu Sekolah (Terang) */
+      --bg-paper: #FAF4E8;
+      --paper-dot: #E2D5BE;
+      --card-ivory: #FFFDF9;
+      --card-warm: #F6EEDD;
+      --ink-wood: #3E2C23;
+      --ink-muted: #6E584B;
+      --red-flag: #D93829;
+      --red-dark: #9E2216;
+      --turmeric: #F4A226;
+      --turmeric-dark: #C27B11;
+      --pandan: #2B8A57;
+      --pandan-dark: #1C613C;
+      --sea-blue: #246EB9;
+      --sea-dark: #174B82;
+      --wood-base: #C98E56;
+      --wood-dark: #8C582B;
+    }
+
+    /* Mode Gelap: Papan Tulis Kapur Hijau Tua */
+    html.dark {
+      --bg-paper: #1E2B24;
+      --paper-dot: #2B3D33;
+      --card-ivory: #25362D;
+      --card-warm: #2D4036;
+      --ink-wood: #F4EFE6;
+      --ink-muted: #C9C1B3;
+      --wood-base: #7D5332;
+      --wood-dark: #4F331D;
+    }
+
+    /* Mode Proyektor Kelas: Teks diperbesar & tampilan disederhanakan */
+    html.projector-mode {
+      font-size: 118%;
+    }
+    html.projector-mode .projector-hide {
+      display: none !important;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(var(--paper-dot) 1.6px, transparent 1.6px);
+      background-size: 24px 24px;
+      color: var(--ink-wood);
+      margin: 0;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    h1, h2, h3, .font-fredoka {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Kartu Flashcard / Papan Kayu Tactile */
+    .craft-card {
+      background-color: var(--card-ivory);
+      color: var(--ink-wood);
+      border: 3px solid var(--ink-wood);
+      border-bottom-width: 6px;
+      border-radius: 1.5rem;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease, box-shadow 0.2s ease;
+    }
+
+    .craft-subcard {
+      background-color: var(--card-warm);
+      color: var(--ink-wood);
+      border: 2.5px solid var(--ink-wood);
+      border-bottom-width: 4px;
+      border-radius: 1.15rem;
+    }
+
+    .ink-muted {
+      color: var(--ink-muted);
+    }
+
+    /* Tombol Balok Mainan / Flashcard 3D Tactile */
+    .btn-block {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      border-radius: 1rem;
+      padding: 0.7rem 1.35rem;
+      border: 3px solid var(--ink-wood);
+      border-bottom-width: 6px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease, border-bottom-width 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn-block:hover:not(:disabled) {
+      filter: brightness(1.04);
+    }
+
+    .btn-block:active:not(:disabled) {
+      transform: translateY(4px);
+      border-bottom-width: 2px;
+    }
+
+    .btn-block:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-red { background-color: var(--red-flag); color: #FFFDF9; }
+    .btn-turmeric { background-color: var(--turmeric); color: #2E1F16; }
+    .btn-pandan { background-color: var(--pandan); color: #FFFDF9; }
+    .btn-sea { background-color: var(--sea-blue); color: #FFFDF9; }
+    .btn-paper { background-color: var(--card-ivory); color: var(--ink-wood); }
+
+    /* ========================================================================
+       ANIMASI SAMPUL BUKU PEMBUKA (BOOK COVER SPLASH)
+       ======================================================================== */
+    #bookSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: #FAF4E8;
+      background-image: radial-gradient(#E2D5BE 1.8px, transparent 1.8px);
+      background-size: 24px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      transition: opacity 0.65s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s;
+    }
+
+    #bookSplash.is-opened {
+      opacity: 0;
+      transform: scale(1.08) rotateY(-12deg);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .book-cover-frame {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      background: linear-gradient(155deg, #D93829 0%, #B8291C 58%, #9E2216 100%);
+      border: 4px solid #3E2C23;
+      border-bottom-width: 10px;
+      border-left-width: 14px;
+      border-radius: 1.75rem 2.25rem 2.25rem 1.75rem;
+      padding: 2rem 1.75rem;
+      color: #FFFDF9;
+      box-shadow: 0 22px 45px rgba(62, 44, 35, 0.28);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .book-spine-stitch {
+      position: absolute;
+      left: 10px;
+      top: 16px;
+      bottom: 16px;
+      width: 4px;
+      border-left: 3px dashed #F4A226;
+      opacity: 0.75;
+    }
+
+    @keyframes waveRibbon {
+      0%, 100% { transform: skewY(-2deg) scaleX(1); }
+      50% { transform: skewY(2deg) scaleX(1.03); }
+    }
+    .ribbon-wave {
+      animation: waveRibbon 3.2s ease-in-out infinite;
+    }
+
+    /* ========================================================================
+       ANIMASI SCROLL-REVEAL SPRING POP-IN
+       ======================================================================== */
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(28px) scale(0.985);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.34, 1.45, 0.64, 1);
+    }
+
+    .reveal-section.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* ========================================================================
+       PANGGUNG 3D PERISAI DI ATAS MEJA KAYU
+       ======================================================================== */
+    .stage-wood-frame {
+      position: relative;
+      width: 100%;
+      height: 390px;
+      border-radius: 1.75rem;
+      background: radial-gradient(circle at 50% 38%, #FFFDF7 0%, #F5E8CE 65%, #E7D2AE 100%);
+      border: 3px solid var(--ink-wood);
+      border-bottom-width: 7px;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    html.dark .stage-wood-frame {
+      background: radial-gradient(circle at 50% 38%, #31473B 0%, #22332A 68%, #18241E 100%);
+    }
+
+    @media (min-width: 768px) {
+      .stage-wood-frame {
+        height: 435px;
+      }
+    }
+
+    #threeCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    #threeCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Flashcard 3D Flip & Tilt untuk 5 Sila */
+    .perspective-box {
+      perspective: 1100px;
+    }
+
+    .flashcard-3d {
+      position: relative;
+      width: 100%;
+      height: 295px;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.34, 1.45, 0.64, 1);
+      cursor: pointer;
+    }
+
+    .flashcard-3d.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.5rem;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 3px solid var(--ink-wood);
+      border-bottom-width: 6px;
+      overflow: hidden;
+    }
+
+    .flashcard-front {
+      background-color: var(--card-ivory);
+      color: var(--ink-wood);
+    }
+
+    .flashcard-back {
+      transform: rotateY(180deg);
+      color: #FFFDF9;
+    }
+
+    .binder-holes {
+      display: flex;
+      justify-content: center;
+      gap: 1.25rem;
+      margin-bottom: 0.35rem;
+    }
+    .binder-holes span {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background-color: var(--bg-paper);
+      border: 2px solid var(--ink-wood);
+    }
+
+    /* Balok Kata untuk Puzzle Susun Kalimat Pancasila */
+    .word-tile {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.55rem 1rem;
+      border-radius: 0.95rem;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      border: 2.5px solid var(--ink-wood);
+      border-bottom-width: 5px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .word-tile:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .word-tile:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+
+    .word-tile.is-used {
+      opacity: 0.32;
+      pointer-events: none;
+      transform: scale(0.95);
+    }
+
+    /* Peta Nusantara SVG Interaktif */
+    .island-group {
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+      transform-origin: center;
+    }
+    .island-group:hover {
+      filter: brightness(1.08);
+      transform: translateY(-3px);
+    }
+    .island-group.is-selected path,
+    .island-group.is-selected ellipse,
+    .island-group.is-selected rect {
+      stroke: #D93829 !important;
+      stroke-width: 4px !important;
+      filter: drop-shadow(0 4px 6px rgba(217, 56, 41, 0.35));
+    }
+
+    /* Opsi Pilihan Kuis & Studi Kasus */
+    .choice-tile {
+      width: 100%;
+      text-align: left;
+      padding: 0.9rem 1.1rem;
+      border-radius: 1.1rem;
+      background-color: var(--card-ivory);
+      color: var(--ink-wood);
+      border: 3px solid var(--ink-wood);
+      border-bottom-width: 5px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      transition: transform 0.1s ease, border-bottom-width 0.1s ease, background-color 0.15s ease;
+    }
+
+    .choice-tile:hover:not(:disabled) {
+      background-color: var(--card-warm);
+    }
+
+    .choice-tile:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+
+    .choice-tile.correct {
+      background-color: #DDF3E6 !important;
+      border-color: #1C613C !important;
+      color: #15492D !important;
+    }
+
+    .choice-tile.wrong {
+      background-color: #FBE0DD !important;
+      border-color: #9E2216 !important;
+      color: #7A180F !important;
+    }
+
+    /* Animasi Halus */
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-bob {
+      animation: gentleBob 3.2s ease-in-out infinite;
+    }
+
+    @keyframes shakeCard {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-5px); }
+    }
+    .animate-shake {
+      animation: shakeCard 0.4s ease-in-out;
+    }
+
+    @keyframes popCard {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop {
+      animation: popCard 0.35s ease-out;
+    }
+
+    /* Animasi Bintang Terbang (Flying Star Particle) */
+    .flying-star {
+      position: fixed;
+      z-index: 9998;
+      font-size: 1.65rem;
+      pointer-events: none;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.85s ease;
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.25));
+    }
+
+    /* CSS Khusus Cetak Rapor Belajar */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #1A1A1A !important;
+      }
+      body * {
+        visibility: hidden;
+      }
+      #raporPrintArea, #raporPrintArea * {
+        visibility: visible;
+      }
+      #raporPrintArea {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        max-width: 100%;
+        background: #FFFFFF !important;
+        color: #1A1A1A !important;
+        border: 3px solid #3E2C23 !important;
+        border-radius: 12px !important;
+        padding: 24px !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body class="pb-24">
+  <!-- Kanvas Konfeti Kertas Warna-Warni -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- ========================================================================
+       LAYAR PEMBUKA BUKU CERITA INTERAKTIF (ANIMATED BOOK COVER SPLASH)
+       ======================================================================== -->
+  <div id="bookSplash" role="dialog" aria-label="Sampul Buku Cerita Pancasila">
+    <div class="book-cover-frame">
+      <div class="book-spine-stitch"></div>
+
+      <!-- Pita Merah Putih Melayang -->
+      <div class="ribbon-wave inline-flex items-center overflow-hidden rounded-xl border-2 border-[#3E2C23] mb-4 shadow-md">
+        <span class="bg-[#D93829] text-[#FFFDF9] px-3 py-1 text-xs font-extrabold tracking-wider">MERAH</span>
+        <span class="bg-[#FFFDF9] text-[#3E2C23] px-3 py-1 text-xs font-extrabold tracking-wider">PUTIH</span>
+      </div>
+
+      <div class="w-24 h-24 mx-auto rounded-3xl bg-[#F4A226] border-4 border-[#3E2C23] flex items-center justify-center text-6xl shadow-lg animate-bob mb-4">
+        🦅
+      </div>
+
+      <div class="inline-block bg-[#3E2C23] text-[#F4A226] px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest mb-2">
+        Edisi Interaktif 3D · Sekolah Dasar
+      </div>
+
+      <h1 class="font-fredoka text-3xl sm:text-4xl font-bold leading-tight drop-shadow-sm">
+        Buku Cerita Pancasila & Nusantara
+      </h1>
+
+      <p class="text-sm sm:text-base font-bold text-[#FFFDF9]/90 mt-2.5 leading-relaxed">
+        Putar Perisai Garuda 3D, susun bunyi sila, jelajahi peta pulau Indonesia, dan kumpulkan lencana bintangmu!
+      </p>
+
+      <!-- 5 Simbol Sila Mini di Sampul -->
+      <div class="flex items-center justify-center gap-2.5 my-5">
+        <span class="w-10 h-10 rounded-xl bg-[#FFFDF9] text-[#3E2C23] border-2 border-[#3E2C23] flex items-center justify-center text-xl">⭐</span>
+        <span class="w-10 h-10 rounded-xl bg-[#FFFDF9] text-[#3E2C23] border-2 border-[#3E2C23] flex items-center justify-center text-xl">⛓️</span>
+        <span class="w-10 h-10 rounded-xl bg-[#FFFDF9] text-[#3E2C23] border-2 border-[#3E2C23] flex items-center justify-center text-xl">🌳</span>
+        <span class="w-10 h-10 rounded-xl bg-[#FFFDF9] text-[#3E2C23] border-2 border-[#3E2C23] flex items-center justify-center text-xl">🐂</span>
+        <span class="w-10 h-10 rounded-xl bg-[#FFFDF9] text-[#3E2C23] border-2 border-[#3E2C23] flex items-center justify-center text-xl">🌾</span>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="openBookBtn" type="button" class="btn-block btn-turmeric text-lg px-7 py-3.5 w-full sm:w-auto">
+          <span>📖</span> Buka Buku Cerita
+        </button>
+        <button id="skipSplashBtn" type="button" class="text-xs font-extrabold text-[#FFFDF9]/85 underline hover:text-[#FFFDF9]">
+          Langsung Masuk Tanpa Musik
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       TOP UTILITY BAR + INDIKATOR PROGRES BACAAN PITA MERAH-PUTIH
+       ======================================================================== -->
+  <header class="sticky top-0 z-40 border-b-4 border-[#3E2C23] shadow-sm" style="background-color: var(--card-ivory);">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Identitas Buku Cerita -->
+      <a href="#" class="flex items-center gap-2.5 group">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#D93829] text-[#FFFDF9] flex items-center justify-center text-xl sm:text-2xl border-2 border-[#3E2C23] border-b-4 group-hover:translate-y-0.5 transition-transform">
+          🇮🇩
+        </div>
+        <div>
+          <span class="font-fredoka text-lg sm:text-2xl font-bold tracking-tight block leading-none">
+            PKn <span class="text-[#D93829]">Seru 3D</span>
+          </span>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider ink-muted">Buku Cerita Pancasila SD</span>
+        </div>
+      </a>
+
+      <!-- Daftar Isi Cepat -->
+      <nav class="hidden xl:flex items-center gap-1.5 projector-hide">
+        <a href="#panggung3d" class="px-2.5 py-1.5 rounded-xl font-extrabold text-xs border-2 border-[#3E2C23] bg-[#F4A226] text-[#2E1F16] hover:brightness-105 transition">🛡️ Perisai 3D</a>
+        <a href="#pancasila" class="px-2.5 py-1.5 rounded-xl font-extrabold text-xs border-2 border-[#3E2C23] bg-[#FFFDF9] text-[#3E2C23] hover:bg-[#F6EEDD] transition">⭐ 5 Sila</a>
+        <a href="#susun-sila" class="px-2.5 py-1.5 rounded-xl font-extrabold text-xs border-2 border-[#3E2C23] bg-[#FFFDF9] text-[#3E2C23] hover:bg-[#F6EEDD] transition">🧩 Susun Sila</a>
+        <a href="#bhinneka" class="px-2.5 py-1.5 rounded-xl font-extrabold text-xs border-2 border-[#3E2C23] bg-[#FFFDF9] text-[#3E2C23] hover:bg-[#F6EEDD] transition">🗺️ Peta Nusantara</a>
+        <a href="#sikap" class="px-2.5 py-1.5 rounded-xl font-extrabold text-xs border-2 border-[#3E2C23] bg-[#FFFDF9] text-[#3E2C23] hover:bg-[#F6EEDD] transition">🤔 Sikapmu</a>
+        <a href="#game" class="px-2.5 py-1.5 rounded-xl font-extrabold text-xs border-2 border-[#3E2C23] bg-[#FFFDF9] text-[#3E2C23] hover:bg-[#F6EEDD] transition">🎯 Hak & Kewajiban</a>
+        <a href="#kuis" class="px-2.5 py-1.5 rounded-xl font-extrabold text-xs border-2 border-[#3E2C23] bg-[#FFFDF9] text-[#3E2C23] hover:bg-[#F6EEDD] transition">🏆 Kuis</a>
+        <a href="#prestasi" class="px-2.5 py-1.5 rounded-xl font-extrabold text-xs border-2 border-[#3E2C23] bg-[#FFFDF9] text-[#3E2C23] hover:bg-[#F6EEDD] transition">🎖️ Lencana</a>
+      </nav>
+
+      <!-- Kontrol Siswa, Bintang, Rapor, Mode Proyektor, Tema & Suara -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <!-- Profil Siswa -->
+        <button id="openProfileBtn" class="flex items-center gap-1.5 bg-[#F6EEDD] hover:bg-[#EDE0C6] text-[#3E2C23] border-2 border-[#3E2C23] border-b-4 px-2.5 sm:px-3 py-1 rounded-xl transition active:translate-y-0.5" title="Ubah Profil & Avatar Siswa">
+          <span id="headerAvatar" class="text-base sm:text-lg">🦅</span>
+          <span id="headerStudentName" class="font-extrabold text-xs sm:text-sm max-w-[80px] sm:max-w-[110px] truncate">Siswa Hebat</span>
+        </button>
+
+        <!-- Penghitung Total Bintang (Target Bintang Terbang) -->
+        <div id="starCounterPill" class="flex items-center gap-1 bg-[#F4A226] text-[#2E1F16] border-2 border-[#3E2C23] border-b-4 px-2.5 sm:px-3 py-1 rounded-xl transition-transform" title="Total Bintang Terkumpul">
+          <span class="text-sm sm:text-base">⭐</span>
+          <span id="totalStars" class="font-fredoka font-bold text-sm sm:text-base">0</span>
+        </div>
+
+        <!-- Rapor & Sertifikat -->
+        <button id="openRaporBtn" class="h-9 px-2.5 sm:px-3 rounded-xl bg-[#2B8A57] text-[#FFFDF9] border-2 border-[#3E2C23] border-b-4 flex items-center gap-1 text-xs sm:text-sm font-extrabold transition active:translate-y-0.5" title="Rapor & Sertifikat Belajar">
+          <span>📋</span><span class="hidden sm:inline">Rapor</span>
+        </button>
+
+        <!-- Mode Proyektor Kelas -->
+        <button id="projectorToggle" class="w-9 h-9 rounded-xl bg-[#246EB9] text-[#FFFDF9] border-2 border-[#3E2C23] border-b-4 flex items-center justify-center text-base transition active:translate-y-0.5" title="Mode Proyektor Kelas (Teks Besar & Sederhana)" aria-label="Mode Proyektor">
+          🖥️
+        </button>
+
+        <!-- Tema Kertas / Papan Tulis Kapur -->
+        <button id="themeToggle" class="w-9 h-9 rounded-xl bg-[#F6EEDD] text-[#3E2C23] border-2 border-[#3E2C23] border-b-4 flex items-center justify-center text-base transition active:translate-y-0.5" title="Ganti Tema Kertas / Papan Tulis Kapur" aria-label="Tema Kertas atau Papan Tulis">
+          🖍️
+        </button>
+
+        <!-- Suara Efek & Narasi -->
+        <button id="soundToggle" class="w-9 h-9 rounded-xl bg-[#F6EEDD] text-[#3E2C23] border-2 border-[#3E2C23] border-b-4 flex items-center justify-center text-base transition active:translate-y-0.5" title="Nyalakan / Matikan Suara" aria-label="Suara Efek">
+          🔊
+        </button>
+      </div>
+    </div>
+
+    <!-- Indikator Progres Bacaan Pita Merah-Putih -->
+    <div class="w-full h-2 bg-[#F6EEDD] border-t border-[#3E2C23]/30 overflow-hidden">
+      <div id="readingProgressBar" class="h-full transition-all duration-150" style="width: 0%; background: linear-gradient(90deg, #D93829 0%, #D93829 50%, #FFFDF9 50%, #FFFDF9 100%); border-right: 2px solid #3E2C23;"></div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-6 sm:pt-8 space-y-16">
+
+    <!-- ========================================================================
+         1. PANGGUNG 3D PERISAI GARUDA + RAYCASTING KLIK LANGSUNG & TUR OTOMATIS
+         ======================================================================== -->
+    <section id="panggung3d" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <div class="lg:col-span-5 text-center lg:text-left space-y-4">
+        <div class="inline-flex items-center gap-2 bg-[#F4A226] text-[#2E1F16] border-2 border-[#3E2C23] px-3.5 py-1 rounded-xl font-extrabold text-xs sm:text-sm">
+          <span>📖</span> Bab Pembuka · Halo, <span id="heroGreetingName">Siswa Hebat</span>!
+        </div>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
+          Kenali <span class="text-[#D93829] underline decoration-[#F4A226] decoration-4 underline-offset-4">Pancasila</span> & Budaya Nusantara
+        </h1>
+        <p class="ink-muted font-bold text-base sm:text-lg leading-relaxed">
+          Putar Perisai Garuda 3D dengan jari atau mouse, <b>klik langsung medali sila di atas perisai</b>, atau jalankan <b>Tur Otomatis 3D</b>!
+        </p>
+        <div class="flex flex-wrap justify-center lg:justify-start gap-2.5 pt-1">
+          <button id="startTour3DBtn" type="button" class="btn-block btn-red text-sm sm:text-base">
+            <span>🎬</span> Tur Otomatis 3D
+          </button>
+          <a href="#pancasila" class="btn-block btn-turmeric text-sm sm:text-base">
+            <span>🃏</span> Buka Kartu Sila
+          </a>
+        </div>
+      </div>
+
+      <!-- Panggung 3D Three.js -->
+      <div class="lg:col-span-7">
+        <div class="stage-wood-frame">
+          <!-- Label Papan Kayu di Atas Panggung -->
+          <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+            <div class="bg-[#FFFDF9] text-[#3E2C23] border-2 border-[#3E2C23] border-b-4 px-3.5 py-1.5 rounded-xl flex items-center gap-2">
+              <span id="stageEmoji" class="text-xl">🛡️</span>
+              <div>
+                <div id="stageTitle" class="font-fredoka font-bold text-sm sm:text-base leading-tight">Perisai Garuda 3D</div>
+                <div id="stageSub" class="text-xs font-bold text-[#6E584B]">Geser untuk memutar atau klik medali sila!</div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 pointer-events-auto">
+              <button id="stageSpeakBtn" class="bg-[#F4A226] hover:brightness-105 text-[#2E1F16] border-2 border-[#3E2C23] border-b-4 px-3 py-1.5 rounded-xl text-xs font-extrabold active:translate-y-0.5 transition">
+                🔊 Dengarkan
+              </button>
+              <button id="toggleAutoRotateBtn" class="bg-[#FFFDF9] hover:bg-[#F6EEDD] text-[#3E2C23] border-2 border-[#3E2C23] border-b-4 px-2.5 py-1.5 rounded-xl text-xs font-extrabold active:translate-y-0.5 transition">
+                ⏸️ Jeda
+              </button>
+              <button id="reset3DBtn" class="bg-[#FFFDF9] hover:bg-[#F6EEDD] text-[#3E2C23] border-2 border-[#3E2C23] border-b-4 px-2.5 py-1.5 rounded-xl text-xs font-extrabold active:translate-y-0.5 transition">
+                🔄 Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Kanvas Three.js -->
+          <canvas id="threeCanvas"></canvas>
+
+          <!-- Fallback Non-WebGL -->
+          <div id="webglFallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#FAF4E8] text-[#3E2C23]">
+            <div class="text-6xl mb-3">🛡️🇮🇩</div>
+            <h3 class="font-fredoka text-xl font-bold">Perisai Garuda Pancasila</h3>
+            <p class="text-sm font-bold text-[#6E584B]">Semua kartu sila, permainan, dan kuis tetap dapat dimainkan dengan lancar!</p>
+          </div>
+
+          <!-- Tombol Fokus Sila 1 - 5 -->
+          <div class="absolute bottom-3 left-3 right-3 z-10 flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
+            <button data-focus="0" class="focus-3d-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#D93829] text-[#FFFDF9] border-2 border-[#3E2C23] border-b-4 transition">
+              🛡️ Semua
+            </button>
+            <button data-focus="1" class="focus-3d-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#FFFDF9] text-[#3E2C23] border-2 border-[#3E2C23] border-b-4 transition">
+              ⭐ Sila 1
+            </button>
+            <button data-focus="2" class="focus-3d-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#FFFDF9] text-[#3E2C23] border-2 border-[#3E2C23] border-b-4 transition">
+              ⛓️ Sila 2
+            </button>
+            <button data-focus="3" class="focus-3d-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#FFFDF9] text-[#3E2C23] border-2 border-[#3E2C23] border-b-4 transition">
+              🌳 Sila 3
+            </button>
+            <button data-focus="4" class="focus-3d-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#FFFDF9] text-[#3E2C23] border-2 border-[#3E2C23] border-b-4 transition">
+              🐂 Sila 4
+            </button>
+            <button data-focus="5" class="focus-3d-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#FFFDF9] text-[#3E2C23] border-2 border-[#3E2C23] border-b-4 transition">
+              🌾 Sila 5
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         MISI HARIAN & RUNTUTAN BELAJAR (DAILY STREAK & 3 MISI HARIAN)
+         ======================================================================== -->
+    <section id="misi-harian" class="reveal-section">
+      <div class="craft-card p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-dashed border-[#3E2C23]/30">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-[#F4A226] text-[#2E1F16] border-2 border-[#3E2C23] flex items-center justify-center text-2xl shrink-0">
+              🔥
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-xl sm:text-2xl font-bold">Misi Belajar Hari Ini</h2>
+                <span class="px-2.5 py-0.5 rounded-lg bg-[#D93829] text-[#FFFDF9] border border-[#3E2C23] text-xs font-extrabold">
+                  Runtutan <span id="dailyStreakCount">1</span> Hari
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm font-bold ink-muted">Selesaikan 3 misi hari ini untuk meraih bonus <b>+5 Bintang Ekstra</b>!</p>
+            </div>
+          </div>
+
+          <button id="claimDailyBonusBtn" type="button" disabled class="btn-block btn-pandan text-xs sm:text-sm py-2.5 px-4 self-start sm:self-auto">
+            <span>🎁</span> <span id="claimDailyText">Selesaikan Misi (0/3)</span>
+          </button>
+        </div>
+
+        <div id="dailyMissionsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-4">
+          <!-- Diisi via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         2. KARTU FLASHCARD 3D FLIP & TILT: LIMA SILA PANCASILA
+         ======================================================================== -->
+    <section id="pancasila" class="reveal-section space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="inline-block bg-[#F4A226] text-[#2E1F16] border-2 border-[#3E2C23] font-extrabold text-xs px-3 py-0.5 rounded-lg uppercase tracking-wider mb-1.5">
+            Bab 1 · Kartu Flashcard Pancasila
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold">⭐ Lima Sila Pancasila</h2>
+          <p class="ink-muted font-bold text-sm sm:text-base">Ketuk kartu untuk membalik (3D Flip) melihat makna & contoh sikap, atau tekan <b>🔊 Dengarkan</b>.</p>
+        </div>
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+          <span id="silaProgressBadge" class="px-3 py-2 rounded-xl craft-subcard font-extrabold text-xs sm:text-sm">
+            Dibuka: 0/5
+          </span>
+          <button id="flipAllBtn" class="btn-block btn-paper text-xs sm:text-sm py-2 px-3.5">
+            🔄 Balik Semua
+          </button>
+        </div>
+      </div>
+
+      <div id="silaGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Diisi via JS -->
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         3. BAB BARU: 🧩 SUSUN KALIMAT BUNYI PANCASILA (TAP-TO-ORDER PUZZLE)
+         ======================================================================== -->
+    <section id="susun-sila" class="reveal-section space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="inline-block bg-[#D93829] text-[#FFFDF9] border-2 border-[#3E2C23] font-extrabold text-xs px-3 py-0.5 rounded-lg uppercase tracking-wider mb-1.5">
+            Bab 2 · Permainan Balok Kata
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold">🧩 Susun Kalimat Bunyi Pancasila</h2>
+          <p class="ink-muted font-bold text-sm sm:text-base">Ketuk potongan balok kata di bawah secara berurutan agar menjadi bunyi sila yang tepat!</p>
+        </div>
+        <span id="puzzleProgressBadge" class="self-start sm:self-auto px-3 py-2 rounded-xl craft-subcard font-extrabold text-xs sm:text-sm">
+          Tersusun: 0/5 Sila
+        </span>
+      </div>
+
+      <div class="craft-card p-5 sm:p-8 space-y-5">
+        <!-- Pemilih Sila 1 - 5 & Timer Opsional -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b-2 border-dashed border-[#3E2C23]/30">
+          <div id="puzzleSilaTabs" class="flex flex-wrap gap-1.5">
+            <!-- Diisi via JS -->
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="puzzleTimerToggle" type="button" class="px-3 py-1.5 rounded-xl craft-subcard text-xs font-extrabold hover:brightness-95 transition">
+              ⏱️ Timer: Mati
+            </button>
+            <span id="puzzleTimerDisplay" class="hidden px-3 py-1.5 rounded-xl bg-[#F4A226] text-[#2E1F16] border-2 border-[#3E2C23] font-fredoka font-bold text-sm">
+              00:00
+            </span>
+          </div>
+        </div>
+
+        <!-- Info Sila yang Disusun -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span id="puzzleSilaEmoji" class="text-3xl">⭐</span>
+            <div>
+              <h3 id="puzzleSilaHeading" class="font-fredoka text-lg sm:text-xl font-bold">Susun Bunyi Sila ke-1</h3>
+              <p class="text-xs font-bold ink-muted">Ketuk kata di bank balok untuk menyusun, atau ketuk kata di papan atas untuk melepasnya.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="puzzleHintBtn" type="button" class="btn-block btn-turmeric text-xs py-2 px-3">
+              <span>💡</span> Petunjuk Kata Berikutnya
+            </button>
+            <button id="puzzleResetBtn" type="button" class="btn-block btn-paper text-xs py-2 px-3">
+              <span>🔄</span> Acak Ulang
+            </button>
+          </div>
+        </div>
+
+        <!-- Area Rak Penyusunan Kalimat -->
+        <div class="p-4 sm:p-5 rounded-2xl border-3 border-dashed border-[#3E2C23] min-h-[96px] flex flex-wrap items-center gap-2.5" style="background-color: var(--card-warm);" id="puzzleAnswerSlot">
+          <span class="text-sm font-bold ink-muted italic">Ketuk balok kata di bawah untuk mulai menyusun bunyi sila...</span>
+        </div>
+
+        <!-- Bank Balok Kata Acak -->
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider ink-muted">Bank Balok Kata:</div>
+          <div id="puzzleWordBank" class="flex flex-wrap gap-2.5">
+            <!-- Diisi via JS -->
+          </div>
+        </div>
+
+        <!-- Umpan Balik Susun Kalimat -->
+        <div id="puzzleFeedback" class="hidden rounded-xl p-4 font-bold text-sm sm:text-base border-2 border-[#3E2C23]"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         4. EKSPLORASI BHINNEKA TUNGGAL IKA + PETA INTERAKTIF NUSANTARA SVG
+         ======================================================================== -->
+    <section id="bhinneka" class="reveal-section space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="inline-block bg-[#2B8A57] text-[#FFFDF9] border-2 border-[#3E2C23] font-extrabold text-xs px-3 py-0.5 rounded-lg uppercase tracking-wider mb-1.5">
+            Bab 3 · Peta Cerita Nusantara
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold">🗺️ Peta Interaktif Bhinneka Tunggal Ika</h2>
+          <p class="ink-muted font-bold text-sm sm:text-base">Klik pulau pada <b>Peta Kepulauan Indonesia</b> atau pilih tab wilayah untuk mengenal suku & budayanya!</p>
+        </div>
+        <span id="regionProgressBadge" class="self-start sm:self-auto px-3 py-2 rounded-xl craft-subcard font-extrabold text-xs sm:text-sm">
+          Dijelajahi: 1/6 Wilayah
+        </span>
+      </div>
+
+      <div class="craft-card p-5 sm:p-7 space-y-6">
+        <div class="binder-holes projector-hide">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <!-- Peta Kepulauan Indonesia SVG Gaya Ilustrasi Kertas -->
+        <div class="rounded-2xl border-3 border-[#3E2C23] p-3 sm:p-4 relative overflow-hidden" style="background: linear-gradient(180deg, #D9EEF9 0%, #BCE0F5 100%);">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-3 py-1 rounded-lg bg-[#FFFDF9] text-[#3E2C23] border-2 border-[#3E2C23] text-xs font-extrabold">
+              🧭 Klik Pulau di Peta Nusantara
+            </span>
+            <span class="hidden sm:inline text-xs font-extrabold text-[#174B82]">
+              Dari Sabang sampai Merauke · Berbeda-beda Tetap Satu Jua
+            </span>
+          </div>
+
+          <svg id="nusantaraSvgMap" viewBox="0 0 1000 395" class="w-full h-auto max-h-[340px] select-none" role="img" aria-label="Peta Geografis Kepulauan Indonesia">
+            <defs>
+              <!-- Pola garis ombak halus di lautan -->
+              <pattern id="seaWaves" width="60" height="24" patternUnits="userSpaceOnUse">
+                <path d="M0 12 Q 15 7, 30 12 T 60 12" fill="none" stroke="#246EB9" stroke-width="1" opacity="0.16" />
+              </pattern>
+            </defs>
+
+            <!-- Latar Ombak Lautan -->
+            <rect x="0" y="0" width="1000" height="395" fill="url(#seaWaves)" />
+
+            <!-- Garis Lintang Khatulistiwa 0° (Melintasi Sumatera Tengah, Kalimantan Tengah, Sulawesi Utara, Halmahera) -->
+            <line x1="15" y1="168" x2="985" y2="168" stroke="#D93829" stroke-width="1.6" stroke-dasharray="7 5" opacity="0.65" />
+            <rect x="18" y="152" width="118" height="15" rx="4" fill="#FFFDF9" opacity="0.88" />
+            <text x="24" y="163" fill="#9E2216" font-size="10" font-weight="800" font-family="Nunito, sans-serif">0° Garis Khatulistiwa</text>
+
+            <!-- Label Nama Perairan & Samudra Nusantara -->
+            <text x="115" y="295" fill="#174B82" font-size="12" font-weight="800" font-style="italic" opacity="0.65" font-family="Nunito, sans-serif">Samudra Hindia</text>
+            <text x="345" y="254" fill="#174B82" font-size="11" font-weight="800" font-style="italic" opacity="0.7" font-family="Nunito, sans-serif">Laut Jawa</text>
+            <text x="488" y="74" fill="#174B82" font-size="10.5" font-weight="800" font-style="italic" opacity="0.7" font-family="Nunito, sans-serif">Laut Sulawesi</text>
+            <text x="642" y="242" fill="#174B82" font-size="10.5" font-weight="800" font-style="italic" opacity="0.7" font-family="Nunito, sans-serif">Laut Banda</text>
+            <text x="825" y="72" fill="#174B82" font-size="12" font-weight="800" font-style="italic" opacity="0.65" font-family="Nunito, sans-serif">Samudra Pasifik</text>
+
+            <!-- ==============================================================
+                 0: PULAU SUMATERA & KEPULAUAN SEKITARNYA (Nias, Mentawai, Bangka, Belitung)
+                 ============================================================== -->
+            <g class="island-group" data-map-reg="0">
+              <!-- Pulau Sabang / Weh -->
+              <circle cx="38" cy="36" r="3.5" fill="#2B8A57" stroke="#3E2C23" stroke-width="2" />
+              <!-- Daratan Utama Sumatera (Aceh hingga Lampung) -->
+              <path d="M 43,44 C 54,43 68,52 80,62 C 92,72 103,86 116,96 C 127,104 136,105 144,116 C 151,126 155,142 166,152 C 176,161 190,165 198,176 C 206,188 214,200 223,213 C 228,221 232,231 227,239 C 221,246 211,246 204,242 C 199,246 193,244 190,237 C 181,226 171,212 160,198 C 148,183 134,168 122,152 C 110,136 99,117 85,101 C 72,86 54,73 43,56 Z"
+                    fill="#2B8A57" stroke="#3E2C23" stroke-width="2.8" stroke-linejoin="round" />
+              <!-- Pulau Simeulue & Nias -->
+              <ellipse cx="52" cy="84" rx="5.5" ry="2.5" transform="rotate(35 52 84)" fill="#2B8A57" stroke="#3E2C23" stroke-width="2" />
+              <ellipse cx="75" cy="112" rx="7" ry="3.5" transform="rotate(38 75 112)" fill="#2B8A57" stroke="#3E2C23" stroke-width="2" />
+              <!-- Kepulauan Mentawai (Siberut, Sipura, Pagai) -->
+              <ellipse cx="105" cy="158" rx="8.5" ry="3.2" transform="rotate(42 105 158)" fill="#2B8A57" stroke="#3E2C23" stroke-width="2" />
+              <ellipse cx="122" cy="179" rx="7" ry="2.8" transform="rotate(42 122 179)" fill="#2B8A57" stroke="#3E2C23" stroke-width="2" />
+              <ellipse cx="136" cy="196" rx="7.5" ry="3" transform="rotate(42 136 196)" fill="#2B8A57" stroke="#3E2C23" stroke-width="2" />
+              <!-- Kepulauan Riau (Batam & Bintan) -->
+              <circle cx="177" cy="144" r="4" fill="#2B8A57" stroke="#3E2C23" stroke-width="2" />
+              <circle cx="188" cy="146" r="4.5" fill="#2B8A57" stroke="#3E2C23" stroke-width="2" />
+              <!-- Pulau Bangka & Belitung -->
+              <path d="M 218,195 C 226,193 234,199 235,207 C 236,214 228,217 221,213 C 216,209 214,200 218,195 Z" fill="#2B8A57" stroke="#3E2C23" stroke-width="2.2" />
+              <ellipse cx="249" cy="215" rx="7.5" ry="6" fill="#2B8A57" stroke="#3E2C23" stroke-width="2.2" />
+              <!-- Pin & Label Wilayah -->
+              <circle cx="136" cy="148" r="5" fill="#F4A226" stroke="#3E2C23" stroke-width="2" />
+              <rect x="78" y="137" width="84" height="22" rx="7" fill="#FFFDF9" stroke="#3E2C23" stroke-width="2" />
+              <text x="120" y="152" text-anchor="middle" fill="#3E2C23" font-size="11" font-weight="800" font-family="Fredoka, sans-serif">Sumatera</text>
+            </g>
+
+            <!-- ==============================================================
+                 1: PULAU JAWA & MADURA (Ujung Kulon hingga Banyuwangi)
+                 ============================================================== -->
+            <g class="island-group" data-map-reg="1">
+              <!-- Daratan Utama Pulau Jawa -->
+              <path d="M 227,264 C 234,258 245,259 258,262 C 272,265 288,268 304,267 C 318,266 329,261 341,264 C 352,267 363,275 376,277 C 390,279 406,277 416,281 C 420,285 418,293 410,296 C 396,298 378,295 362,293 C 344,291 325,291 306,288 C 286,285 266,282 248,278 C 236,275 224,271 227,264 Z"
+                    fill="#F4A226" stroke="#3E2C23" stroke-width="2.8" stroke-linejoin="round" />
+              <!-- Pulau Madura di Timur Laut Jawa -->
+              <path d="M 380,267 C 390,264 404,265 412,269 C 414,273 404,276 392,275 C 383,274 377,270 380,267 Z"
+                    fill="#F4A226" stroke="#3E2C23" stroke-width="2.3" />
+              <!-- Pin & Label Wilayah -->
+              <circle cx="318" cy="278" r="5" fill="#D93829" stroke="#3E2C23" stroke-width="2" />
+              <rect x="285" y="301" width="66" height="22" rx="7" fill="#FFFDF9" stroke="#3E2C23" stroke-width="2" />
+              <text x="318" y="316" text-anchor="middle" fill="#3E2C23" font-size="11" font-weight="800" font-family="Fredoka, sans-serif">Jawa</text>
+            </g>
+
+            <!-- ==============================================================
+                 2: PULAU KALIMANTAN (Tanjung Datu, Tanjung Puting, Tanjung Mangkalihat)
+                 ============================================================== -->
+            <g class="island-group" data-map-reg="2">
+              <path d="M 294,142 C 306,133 324,132 340,122 C 356,112 370,96 388,83 C 402,73 416,66 426,72 C 433,78 429,90 436,98 C 444,106 456,110 457,119 C 458,128 444,132 442,141 C 440,151 446,163 440,174 C 433,185 421,196 412,208 C 404,218 394,221 382,218 C 371,215 362,211 350,213 C 338,215 327,219 318,214 C 310,209 311,197 303,189 C 295,181 284,175 284,164 C 284,154 287,147 294,142 Z"
+                    fill="#52A368" stroke="#3E2C23" stroke-width="2.8" stroke-linejoin="round" />
+              <!-- Pulau Laut & Pulau Nunukan/Tarakan -->
+              <ellipse cx="428" cy="204" rx="4.5" ry="9" transform="rotate(15 428 204)" fill="#52A368" stroke="#3E2C23" stroke-width="2" />
+              <circle cx="442" cy="104" r="4" fill="#52A368" stroke="#3E2C23" stroke-width="2" />
+              <!-- Pin & Label Wilayah -->
+              <circle cx="372" cy="156" r="5" fill="#F4A226" stroke="#3E2C23" stroke-width="2" />
+              <rect x="326" y="144" width="92" height="22" rx="7" fill="#FFFDF9" stroke="#3E2C23" stroke-width="2" />
+              <text x="372" y="159" text-anchor="middle" fill="#3E2C23" font-size="11" font-weight="800" font-family="Fredoka, sans-serif">Kalimantan</text>
+            </g>
+
+            <!-- ==============================================================
+                 3: PULAU SULAWESI (Bentuk Huruf K Ikonik + 4 Semenanjung + Buton/Muna)
+                 ============================================================== -->
+            <g class="island-group" data-map-reg="3">
+              <!-- Daratan Utama Sulawesi -->
+              <path d="M 484,136 C 492,126 508,125 524,122 C 540,119 556,111 568,104 C 574,102 578,107 574,113 C 566,122 548,129 532,133 C 518,136 506,138 504,146 C 503,153 516,156 529,154 C 542,152 554,147 563,151 C 567,154 563,161 555,165 C 544,170 530,171 521,176 C 516,179 523,188 531,197 C 538,205 544,214 538,220 C 533,224 525,218 519,210 C 513,202 509,193 503,194 C 497,195 498,209 496,220 C 494,229 486,233 480,229 C 475,225 478,213 480,201 C 482,188 481,174 479,161 C 478,150 479,142 484,136 Z"
+                    fill="#D93829" stroke="#3E2C23" stroke-width="2.8" stroke-linejoin="round" />
+              <!-- Pulau Muna, Buton & Kepulauan Banggai -->
+              <ellipse cx="545" cy="224" rx="5.5" ry="9" transform="rotate(20 545 224)" fill="#D93829" stroke="#3E2C23" stroke-width="2" />
+              <ellipse cx="568" cy="156" rx="7" ry="3.5" fill="#D93829" stroke="#3E2C23" stroke-width="2" />
+              <!-- Pin & Label Wilayah -->
+              <circle cx="515" cy="158" r="5" fill="#F4A226" stroke="#3E2C23" stroke-width="2" />
+              <rect x="476" y="84" width="84" height="22" rx="7" fill="#FFFDF9" stroke="#3E2C23" stroke-width="2" />
+              <text x="518" y="99" text-anchor="middle" fill="#3E2C23" font-size="11" font-weight="800" font-family="Fredoka, sans-serif">Sulawesi</text>
+            </g>
+
+            <!-- ==============================================================
+                 4: BALI & NUSA TENGGARA (Bali, Lombok, Sumbawa, Sumba, Flores, Alor, Timor)
+                 ============================================================== -->
+            <g class="island-group" data-map-reg="4">
+              <!-- Bali -->
+              <path d="M 421,284 C 427,282 435,284 437,289 C 436,294 427,295 421,291 Z" fill="#E87A3E" stroke="#3E2C23" stroke-width="2.3" />
+              <!-- Lombok -->
+              <path d="M 443,285 C 449,283 456,285 457,291 C 455,296 447,296 443,291 Z" fill="#E87A3E" stroke="#3E2C23" stroke-width="2.3" />
+              <!-- Sumbawa -->
+              <path d="M 464,286 C 475,283 491,284 501,288 C 503,293 494,297 481,296 C 470,295 462,291 464,286 Z" fill="#E87A3E" stroke="#3E2C23" stroke-width="2.4" />
+              <!-- Sumba (di selatan) -->
+              <path d="M 498,312 C 508,309 521,312 526,318 C 524,324 512,325 502,320 C 496,317 495,314 498,312 Z" fill="#E87A3E" stroke="#3E2C23" stroke-width="2.3" />
+              <!-- Flores -->
+              <path d="M 516,287 C 532,283 554,283 570,287 C 573,291 562,295 544,295 C 528,295 514,292 516,287 Z" fill="#E87A3E" stroke="#3E2C23" stroke-width="2.4" />
+              <!-- Lembata & Alor -->
+              <ellipse cx="583" cy="288" rx="7" ry="3.5" fill="#E87A3E" stroke="#3E2C23" stroke-width="2" />
+              <ellipse cx="601" cy="287" rx="8" ry="3.8" fill="#E87A3E" stroke="#3E2C23" stroke-width="2" />
+              <!-- Pulau Timor -->
+              <path d="M 566,319 C 582,311 604,303 620,299 C 625,301 623,308 612,314 C 596,322 578,329 566,326 C 562,324 562,321 566,319 Z" fill="#E87A3E" stroke="#3E2C23" stroke-width="2.5" />
+              <!-- Pin & Label Wilayah -->
+              <circle cx="536" cy="290" r="4.5" fill="#F4A226" stroke="#3E2C23" stroke-width="2" />
+              <rect x="448" y="334" width="146" height="22" rx="7" fill="#FFFDF9" stroke="#3E2C23" stroke-width="2" />
+              <text x="521" y="349" text-anchor="middle" fill="#3E2C23" font-size="11" font-weight="800" font-family="Fredoka, sans-serif">Bali &amp; Nusa Tenggara</text>
+            </g>
+
+            <!-- ==============================================================
+                 5: MALUKU & PAPUA (Halmahera, Seram, Buru, Kepulauan Aru, & Kepala Burung Papua)
+                 ============================================================== -->
+            <g class="island-group" data-map-reg="5">
+              <!-- Pulau Halmahera (Maluku Utara - berbentuk K kecil) -->
+              <path d="M 628,125 C 634,121 638,127 635,134 C 639,134 646,131 649,135 C 650,139 642,142 636,143 C 638,149 645,154 643,159 C 640,162 634,156 631,150 C 629,156 626,162 622,160 C 619,157 623,147 624,139 C 625,132 624,127 628,125 Z"
+                    fill="#246EB9" stroke="#3E2C23" stroke-width="2.3" stroke-linejoin="round" />
+              <!-- Pulau Buru & Pulau Seram (Maluku) -->
+              <ellipse cx="626" cy="203" rx="10" ry="6.5" fill="#246EB9" stroke="#3E2C23" stroke-width="2.3" />
+              <path d="M 644,199 C 658,196 676,198 686,203 C 687,208 674,211 658,209 C 647,208 641,203 644,199 Z"
+                    fill="#246EB9" stroke="#3E2C23" stroke-width="2.4" />
+              <!-- Kepulauan Kei & Aru -->
+              <ellipse cx="716" cy="228" rx="4.5" ry="7" fill="#246EB9" stroke="#3E2C23" stroke-width="2" />
+              <ellipse cx="734" cy="238" rx="6" ry="10" fill="#246EB9" stroke="#3E2C23" stroke-width="2" />
+
+              <!-- Pulau Papua (Kontur Kepala Burung Cenderawasih, Teluk Cenderawasih, Pegunungan Tengah, hingga Merauke) -->
+              <path d="M 704,158 C 714,151 730,151 742,158 C 748,162 746,170 740,174 C 746,181 756,184 764,179 C 772,174 776,165 786,166 C 804,168 828,174 850,181 C 865,186 878,191 882,198 L 882,272 C 870,272 858,266 848,258 C 836,249 824,238 810,231 C 794,223 776,221 762,212 C 750,204 744,193 732,192 C 722,191 712,193 706,186 C 700,179 697,164 704,158 Z"
+                    fill="#2B8A57" stroke="#3E2C23" stroke-width="2.8" stroke-linejoin="round" />
+              <!-- Pulau Biak & Yapen di Teluk Cenderawasih -->
+              <ellipse cx="766" cy="157" rx="8" ry="3.5" transform="rotate(-15 766 157)" fill="#2B8A57" stroke="#3E2C23" stroke-width="2" />
+              <ellipse cx="764" cy="168" rx="10" ry="3" fill="#2B8A57" stroke="#3E2C23" stroke-width="2" />
+              <!-- Pulau Dolok / Yos Sudarso di Selatan Papua -->
+              <ellipse cx="836" cy="264" rx="9" ry="6.5" fill="#2B8A57" stroke="#3E2C23" stroke-width="2.2" />
+
+              <!-- Pin & Label Wilayah -->
+              <circle cx="808" cy="202" r="5" fill="#F4A226" stroke="#3E2C23" stroke-width="2" />
+              <rect x="734" y="118" width="126" height="22" rx="7" fill="#FFFDF9" stroke="#3E2C23" stroke-width="2" />
+              <text x="797" y="133" text-anchor="middle" fill="#3E2C23" font-size="11" font-weight="800" font-family="Fredoka, sans-serif">Maluku &amp; Papua</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Tab Wilayah Nusantara -->
+        <div id="regionTabs" class="flex flex-wrap gap-2 justify-center sm:justify-start">
+          <!-- Diisi via JS -->
+        </div>
+
+        <!-- Isi Cerita Wilayah -->
+        <div id="regionContent" class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+          <!-- Diisi via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         5. STUDI KASUS MINI: "APA SIKAPMU?"
+         ======================================================================== -->
+    <section id="sikap" class="reveal-section space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="inline-block bg-[#246EB9] text-[#FFFDF9] border-2 border-[#3E2C23] font-extrabold text-xs px-3 py-0.5 rounded-lg uppercase tracking-wider mb-1.5">
+            Bab 4 · Cerita Karakter Sehari-hari
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold">🤔 Studi Kasus: Apa Sikapmu?</h2>
+          <p class="ink-muted font-bold text-sm sm:text-base">Baca situasi di kelas atau di rumah berikut, lalu tentukan tindakan terbaikmu!</p>
+        </div>
+        <span id="caseProgressBadge" class="self-start sm:self-auto px-3 py-2 rounded-xl craft-subcard font-extrabold text-xs sm:text-sm">
+          Selesai: 0/5 Kasus
+        </span>
+      </div>
+
+      <div class="craft-card p-5 sm:p-8">
+        <div id="caseBox">
+          <!-- Diisi via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         6. MINI-GAME TANGKAS: HAK ATAU KEWAJIBAN? (3 TINGKAT KESULITAN)
+         ======================================================================== -->
+    <section id="game" class="reveal-section space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <span class="inline-block bg-[#D93829] text-[#FFFDF9] border-2 border-[#3E2C23] font-extrabold text-xs px-3 py-0.5 rounded-lg uppercase tracking-wider mb-1.5">
+            Bab 5 · Permainan Kartu
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold">🎯 Hak atau Kewajiban?</h2>
+          <p class="ink-muted font-bold text-sm sm:text-base">Pilih tingkat kesulitan kelasmu, lalu kelompokkan kartu kalimat ke dalam <b>Hak</b> atau <b>Kewajiban</b>.</p>
+        </div>
+
+        <!-- Pemilih Tingkat Kesulitan -->
+        <div class="flex items-center gap-1.5 craft-subcard p-1.5 self-start sm:self-auto" id="gameLevelSelector">
+          <button data-level="mudah" class="game-lvl-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-[#2B8A57] text-[#FFFDF9] border-2 border-[#3E2C23] transition">
+            🌱 Mudah (Kls 1-2)
+          </button>
+          <button data-level="sedang" class="game-lvl-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition">
+            🌿 Sedang (Kls 3-4)
+          </button>
+          <button data-level="tantangan" class="game-lvl-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition">
+            🌳 Tantangan (Kls 5-6)
+          </button>
+        </div>
+      </div>
+
+      <div class="craft-card p-5 sm:p-8 relative overflow-hidden">
+        <!-- Bar Status Nyawa, Kombo & Skor -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b-2 border-dashed border-[#3E2C23]/30">
+          <div class="flex items-center gap-2">
+            <span id="gLives" class="text-xl tracking-widest" title="Kesempatan Nyawa">❤️❤️❤️</span>
+            <span id="gStreakBadge" class="hidden bg-[#F4A226] text-[#2E1F16] border-2 border-[#3E2C23] font-extrabold text-xs px-2.5 py-0.5 rounded-lg">
+              🔥 Kombo x<span id="gStreak">0</span>
+            </span>
+          </div>
+          <div class="flex items-center gap-2 font-extrabold text-xs sm:text-sm">
+            <span id="gProgress" class="craft-subcard px-3 py-1">Soal 1/8</span>
+            <span id="gScore" class="bg-[#F4A226] text-[#2E1F16] border-2 border-[#3E2C23] px-3 py-1 rounded-xl">Skor: 0</span>
+          </div>
+        </div>
+
+        <!-- Kartu Soal -->
+        <div class="py-7 sm:py-9 flex flex-col items-center justify-center">
+          <div id="gCard" class="w-full max-w-xl craft-subcard p-6 sm:p-8 text-center animate-bob transition-colors">
+            <div class="flex items-center justify-between mb-3">
+              <span id="gLevelTag" class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-[#2B8A57] text-[#FFFDF9] border border-[#3E2C23]">
+                Level Mudah
+              </span>
+              <button id="gSpeakBtn" type="button" class="px-3 py-1 rounded-lg bg-[#F4A226] hover:brightness-105 text-[#2E1F16] text-xs font-extrabold border-2 border-[#3E2C23] transition active:translate-y-0.5">
+                🔊 Dengarkan
+              </button>
+            </div>
+            <div id="gIcon" class="text-4xl sm:text-5xl mb-3">🎒</div>
+            <p id="gStmt" class="font-fredoka text-xl sm:text-2xl font-bold leading-snug">
+              Memuat soal...
+            </p>
+          </div>
+
+          <div id="gFb" class="min-h-[2.25rem] mt-4 text-center font-extrabold text-base sm:text-lg flex items-center justify-center"></div>
+        </div>
+
+        <!-- Tombol Hak / Kewajiban -->
+        <div id="gBtns" class="flex flex-wrap items-center justify-center gap-4">
+          <button class="btn-block btn-pandan text-lg sm:text-xl px-7 py-3.5 min-w-[175px]" data-ans="hak">
+            <span>🎁</span> Hak Anak
+          </button>
+          <button class="btn-block btn-red text-lg sm:text-xl px-7 py-3.5 min-w-[175px]" data-ans="kewajiban">
+            <span>💪</span> Kewajiban
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         7. KUIS JAGOAN PANCASILA (3 LEVEL + MODE TANTANGAN WAKTU 20 DETIK)
+         ======================================================================== -->
+    <section id="kuis" class="reveal-section space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <span class="inline-block bg-[#F4A226] text-[#2E1F16] border-2 border-[#3E2C23] font-extrabold text-xs px-3 py-0.5 rounded-lg uppercase tracking-wider mb-1.5">
+            Bab 6 · Ujian Akhir Bab
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold">🏆 Kuis Jagoan Pancasila</h2>
+          <p class="ink-muted font-bold text-sm sm:text-base">Pilih tingkat soal, aktifkan Mode Tantangan Waktu bila berani, dan raih Trofi Emas!</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <!-- Toggle Mode Tantangan Waktu 20 Detik -->
+          <button id="speedChallengeToggle" type="button" class="px-3 py-2 rounded-xl craft-subcard text-xs sm:text-sm font-extrabold hover:brightness-95 transition">
+            ⚡ Tantangan Waktu: Mati
+          </button>
+
+          <!-- Pemilih Tingkat Kesulitan Kuis -->
+          <div class="flex items-center gap-1.5 craft-subcard p-1.5" id="quizLevelSelector">
+            <button data-level="mudah" class="quiz-lvl-btn px-3 py-1 rounded-lg text-xs sm:text-sm font-extrabold bg-[#246EB9] text-[#FFFDF9] border-2 border-[#3E2C23] transition">
+              🌱 Mudah
+            </button>
+            <button data-level="sedang" class="quiz-lvl-btn px-3 py-1 rounded-lg text-xs sm:text-sm font-extrabold transition">
+              🌿 Sedang
+            </button>
+            <button data-level="tantangan" class="quiz-lvl-btn px-3 py-1 rounded-lg text-xs sm:text-sm font-extrabold transition">
+              🌳 Tantangan
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="craft-card p-5 sm:p-8">
+        <!-- Progress Bar Penggaris Kayu & Timer Tantangan -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-extrabold ink-muted mb-2">
+          <span id="qStepText">Pertanyaan 1 dari 6</span>
+          <div class="flex items-center gap-3">
+            <span id="qTimerBadge" class="hidden px-2.5 py-0.5 rounded-lg bg-[#D93829] text-[#FFFDF9] border border-[#3E2C23]">
+              ⏳ <span id="qTimeLeft">20</span> dtk
+            </span>
+            <span id="qScoreText">Benar: 0</span>
+          </div>
+        </div>
+        <div class="w-full h-5 craft-subcard p-0.5 mb-6 overflow-hidden">
+          <div id="qBar" class="h-full rounded-md bg-[#F4A226] border-r-2 border-[#3E2C23] transition-all duration-500 ease-out" style="width: 0%"></div>
+        </div>
+
+        <div id="qBox"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         8. PAPAN PRESTASI (8 LENCANA KOLEKSI), RAPOR & SERTIFIKAT PNG
+         ======================================================================== -->
+    <section id="prestasi" class="reveal-section space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="inline-block bg-[#2B8A57] text-[#FFFDF9] border-2 border-[#3E2C23] font-extrabold text-xs px-3 py-0.5 rounded-lg uppercase tracking-wider mb-1.5">
+            Papan Bintang Kelas
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold">🎖️ Papan Prestasi & Sertifikat</h2>
+          <p class="ink-muted font-bold text-sm sm:text-base">Kumpulkan ke-8 lencana, cetak Rapor Belajar, atau unduh Sertifikat Kelulusan Pancasila!</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <span id="badgeCountText" class="px-3.5 py-2 rounded-xl craft-subcard font-extrabold text-xs sm:text-sm">
+            Terkumpul: 0/8 Lencana
+          </span>
+          <button id="openRaporBtn2" class="btn-block btn-pandan text-xs sm:text-sm py-2 px-3.5">
+            <span>📋</span> Cetak Rapor
+          </button>
+          <button id="openCertBtn" class="btn-block btn-turmeric text-xs sm:text-sm py-2 px-3.5">
+            <span>🏅</span> Sertifikat PNG
+          </button>
+        </div>
+      </div>
+
+      <div id="badgesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <!-- Diisi via JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer Buku Cerita -->
+  <footer class="max-w-5xl mx-auto px-4 mt-14 text-center">
+    <div class="craft-card p-6">
+      <div class="text-2xl mb-1">🇮🇩 ⭐ ⛓️ 🌳 🐂 🌾 🇮🇩</div>
+      <p class="font-fredoka font-bold text-lg">Buku Cerita & Papan Belajar PKn Seru 3D — Sekolah Dasar</p>
+      <p class="text-sm font-bold ink-muted mt-1">Semua bintang, misi harian, dan lencanamu tersimpan otomatis di perangkat ini. Terus amalkan nilai Pancasila!</p>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       ASISTEN BELAJAR "KAK GARUDA" (FLOATING STUDY BUDDY & GLOSARIUM PKn)
+       ======================================================================== -->
+  <div class="fixed bottom-4 right-4 z-40 no-print">
+    <!-- Panel Popover Kak Garuda -->
+    <div id="buddyPanel" class="hidden craft-card w-[320px] sm:w-[370px] p-4 mb-3 shadow-xl space-y-3.5 animate-pop">
+      <div class="flex items-center justify-between border-b-2 border-[#3E2C23]/20 pb-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-[#F4A226] border-2 border-[#3E2C23] flex items-center justify-center text-2xl">
+            🦅
+          </div>
+          <div>
+            <div class="font-fredoka font-bold text-base leading-tight">Kak Garuda</div>
+            <div class="text-[11px] font-extrabold ink-muted">Asisten & Kamus Pintar PKn</div>
+          </div>
+        </div>
+        <button id="closeBuddyBtn" type="button" class="w-8 h-8 rounded-lg craft-subcard font-extrabold text-xs">✕</button>
+      </div>
+
+      <!-- Tab Panel Kak Garuda -->
+      <div class="grid grid-cols-2 gap-1.5 craft-subcard p-1">
+        <button type="button" data-buddy-tab="rekomendasi" class="buddy-tab-btn py-1.5 rounded-lg text-xs font-extrabold bg-[#D93829] text-[#FFFDF9] border border-[#3E2C23]">
+          🧭 Rekomendasi
+        </button>
+        <button type="button" data-buddy-tab="kamus" class="buddy-tab-btn py-1.5 rounded-lg text-xs font-extrabold">
+          📚 Kamus Mini PKn
+        </button>
+      </div>
+
+      <!-- Konten Rekomendasi Pintar -->
+      <div id="buddyRekomendasiTab" class="space-y-2.5">
+        <div id="smartAdviceBox" class="p-3.5 rounded-xl bg-[#FAF4E8] text-[#3E2C23] border-2 border-[#3E2C23] text-xs sm:text-sm font-bold leading-relaxed">
+          Memeriksa progres belajarmu...
+        </div>
+        <a id="smartAdviceLink" href="#pancasila" class="btn-block btn-sea w-full text-xs sm:text-sm py-2.5">
+          <span>🚀</span> Lanjutkan Belajar Sekarang
+        </a>
+      </div>
+
+      <!-- Konten Kamus Mini PKn -->
+      <div id="buddyKamusTab" class="hidden space-y-2.5">
+        <input id="glossarySearchInput" type="text" placeholder="Cari istilah: musyawarah, hak, toleransi..." class="w-full px-3 py-2 rounded-xl border-2 border-[#3E2C23] text-xs font-bold bg-[#FFFDF9] text-[#3E2C23] outline-none">
+        <div id="glossaryList" class="max-h-52 overflow-y-auto space-y-2 pr-1">
+          <!-- Diisi via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Tombol Mengambang Kak Garuda -->
+    <button id="toggleBuddyBtn" type="button" class="ml-auto flex items-center gap-2 bg-[#F4A226] hover:brightness-105 text-[#2E1F16] border-3 border-[#3E2C23] border-b-6 px-4 py-2.5 rounded-2xl shadow-lg transition active:translate-y-0.5">
+      <span class="text-2xl animate-bob">🦅</span>
+      <span class="font-fredoka font-bold text-sm sm:text-base">Tanya Kak Garuda</span>
+    </button>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 1: PROFIL SISWA & PILIHAN 8 AVATAR HEWAN/KARAKTER NUSANTARA
+       ======================================================================== -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 p-4">
+    <div class="craft-card w-full max-w-md p-6 space-y-5 relative animate-pop">
+      <div class="flex items-center justify-between border-b-2 border-[#3E2C23]/20 pb-3">
+        <h3 class="font-fredoka text-2xl font-bold flex items-center gap-2">
+          <span>🪪</span> Kartu Pelajar SD
+        </h3>
+        <button id="closeProfileBtn" class="w-9 h-9 rounded-xl craft-subcard font-extrabold hover:brightness-95 transition">✕</button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label for="studentNameInput" class="block text-sm font-extrabold mb-1.5">Nama Panggilan Siswa:</label>
+          <input id="studentNameInput" type="text" maxlength="22" placeholder="Contoh: Budi, Siti, Raka..." class="w-full px-4 py-2.5 rounded-xl border-2 border-[#3E2C23] font-bold bg-[#FFFDF9] text-[#3E2C23] outline-none">
+        </div>
+
+        <div>
+          <label for="studentClassSelect" class="block text-sm font-extrabold mb-1.5">Jenjang Kelas:</label>
+          <select id="studentClassSelect" class="w-full px-4 py-2.5 rounded-xl border-2 border-[#3E2C23] font-bold bg-[#FFFDF9] text-[#3E2C23] outline-none">
+            <option value="Kelas 1 SD">Kelas 1 SD (Fase A)</option>
+            <option value="Kelas 2 SD">Kelas 2 SD (Fase A)</option>
+            <option value="Kelas 3 SD">Kelas 3 SD (Fase B)</option>
+            <option value="Kelas 4 SD" selected>Kelas 4 SD (Fase B)</option>
+            <option value="Kelas 5 SD">Kelas 5 SD (Fase C)</option>
+            <option value="Kelas 6 SD">Kelas 6 SD (Fase C)</option>
+          </select>
+        </div>
+
+        <div>
+          <span class="block text-sm font-extrabold mb-2">Pilih Avatar Sahabat Nusantara:</span>
+          <div id="avatarPickerGrid" class="grid grid-cols-4 gap-2.5">
+            <!-- Diisi via JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 pt-2 border-t-2 border-[#3E2C23]/20">
+        <button id="resetProgressBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#FBE0DD] hover:brightness-95 text-[#9E2216] border-2 border-[#3E2C23] text-xs font-extrabold transition">
+          🗑️ Reset Data
+        </button>
+        <button id="saveProfileBtn" type="button" class="btn-block btn-sea px-5 py-2.5 text-base">
+          <span>💾</span> Simpan Kartu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: RAPOR BELAJAR MINI (DENGAN CSS PRINT KHUSUS YANG RAPI)
+       ======================================================================== -->
+  <div id="raporModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 p-4 overflow-y-auto">
+    <div id="raporPrintArea" class="bg-[#FFFDF9] text-[#3E2C23] w-full max-w-xl rounded-3xl border-4 border-[#3E2C23] p-6 sm:p-8 space-y-5 relative my-auto">
+      <div class="flex items-center justify-between border-b-3 border-[#3E2C23] pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-[#D93829] text-[#FFFDF9] border-2 border-[#3E2C23] flex items-center justify-center text-2xl">🇮🇩</div>
+          <div>
+            <h3 class="font-fredoka text-2xl font-bold text-[#3E2C23]">Rapor Belajar PKn SD</h3>
+            <p class="text-xs font-extrabold text-[#6E584B] uppercase tracking-wider">Catatan Prestasi & Karakter Pancasila</p>
+          </div>
+        </div>
+        <button id="closeRaporBtn" class="no-print w-9 h-9 rounded-xl bg-[#F6EEDD] text-[#3E2C23] border-2 border-[#3E2C23] font-extrabold hover:brightness-95 transition">✕</button>
+      </div>
+
+      <!-- Identitas Siswa -->
+      <div class="bg-[#FAF4E8] border-2 border-[#3E2C23] rounded-2xl p-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span id="raporAvatar" class="text-4xl bg-[#FFFDF9] w-14 h-14 rounded-xl flex items-center justify-center border-2 border-[#3E2C23]">🦅</span>
+          <div>
+            <div id="raporName" class="font-fredoka text-xl font-bold text-[#3E2C23]">Siswa Hebat</div>
+            <div id="raporClass" class="text-sm font-bold text-[#6E584B]">Kelas 4 SD</div>
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="text-xs font-extrabold text-[#6E584B] uppercase">Total Bintang</div>
+          <div class="font-fredoka text-2xl font-bold text-[#C27B11]">⭐ <span id="raporStars">0</span></div>
+        </div>
+      </div>
+
+      <!-- Tabel Ringkasan Capaian -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
+        <div class="p-3 rounded-xl bg-[#FFFDF9] border-2 border-[#3E2C23]">
+          <div class="text-[11px] font-extrabold text-[#6E584B]">Kartu 5 Sila</div>
+          <div id="raporSilaStat" class="font-fredoka text-base font-bold text-[#3E2C23] mt-0.5">0 / 5 Sila</div>
+        </div>
+        <div class="p-3 rounded-xl bg-[#FFFDF9] border-2 border-[#3E2C23]">
+          <div class="text-[11px] font-extrabold text-[#6E584B]">Susun Kalimat</div>
+          <div id="raporPuzzleStat" class="font-fredoka text-base font-bold text-[#3E2C23] mt-0.5">0 / 5 Sila</div>
+        </div>
+        <div class="p-3 rounded-xl bg-[#FFFDF9] border-2 border-[#3E2C23]">
+          <div class="text-[11px] font-extrabold text-[#6E584B]">Wilayah Nusantara</div>
+          <div id="raporRegionStat" class="font-fredoka text-base font-bold text-[#3E2C23] mt-0.5">1 / 6 Wilayah</div>
+        </div>
+        <div class="p-3 rounded-xl bg-[#FFFDF9] border-2 border-[#3E2C23]">
+          <div class="text-[11px] font-extrabold text-[#6E584B]">Studi Kasus Sikap</div>
+          <div id="raporCaseStat" class="font-fredoka text-base font-bold text-[#3E2C23] mt-0.5">0 / 5 Kasus</div>
+        </div>
+        <div class="p-3 rounded-xl bg-[#FFFDF9] border-2 border-[#3E2C23]">
+          <div class="text-[11px] font-extrabold text-[#6E584B]">Game Hak & Kewajiban</div>
+          <div id="raporGameStat" class="font-fredoka text-base font-bold text-[#3E2C23] mt-0.5">Skor 0</div>
+        </div>
+        <div class="p-3 rounded-xl bg-[#FFFDF9] border-2 border-[#3E2C23]">
+          <div class="text-[11px] font-extrabold text-[#6E584B]">Skor Tertinggi Kuis</div>
+          <div id="raporQuizStat" class="font-fredoka text-base font-bold text-[#2B8A57] mt-0.5">Belum ada</div>
+        </div>
+      </div>
+
+      <!-- Koleksi Lencana -->
+      <div>
+        <div class="text-xs font-extrabold text-[#6E584B] uppercase mb-2">Lencana yang Berhasil Diraih:</div>
+        <div id="raporBadgesList" class="flex flex-wrap gap-2">
+          <!-- Diisi via JS -->
+        </div>
+      </div>
+
+      <!-- Kolom Tanda Tangan Guru / Orang Tua untuk Cetak -->
+      <div class="hidden print:grid grid-cols-2 gap-8 pt-6 text-center text-xs font-bold text-[#3E2C23]">
+        <div>
+          <p class="mb-12">Mengetahui, Orang Tua / Wali</p>
+          <p>( ........................................ )</p>
+        </div>
+        <div>
+          <p class="mb-12">Guru Kelas / Pendamping</p>
+          <p>( ........................................ )</p>
+        </div>
+      </div>
+
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 pt-2 border-t-2 border-[#3E2C23]/20">
+        <button id="raporToCertBtn" type="button" class="btn-block btn-turmeric px-4 py-2 text-xs sm:text-sm">
+          <span>🏅</span> Buat Sertifikat PNG
+        </button>
+        <button id="printRaporBtn" type="button" class="btn-block btn-sea px-5 py-2.5 text-sm sm:text-base">
+          <span>🖨️</span> Cetak Rapor Belajar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 3: SERTIFIKAT KELULUSAN PANCASILA INTERAKTIF (UNDUH PNG)
+       ======================================================================== -->
+  <div id="certModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 overflow-y-auto">
+    <div class="craft-card w-full max-w-2xl p-5 sm:p-6 space-y-4 relative my-auto animate-pop">
+      <div class="flex items-center justify-between border-b-2 border-[#3E2C23]/20 pb-3">
+        <h3 class="font-fredoka text-xl sm:text-2xl font-bold flex items-center gap-2">
+          <span>🏅</span> Sertifikat Kelulusan Pancasila
+        </h3>
+        <button id="closeCertBtn" class="w-9 h-9 rounded-xl craft-subcard font-extrabold hover:brightness-95 transition">✕</button>
+      </div>
+
+      <p class="text-xs sm:text-sm font-bold ink-muted">
+        Pratinjau sertifikat resmi dengan bingkai motif batik & emas. Kamu dapat mengunduhnya sebagai gambar PNG untuk disimpan atau dibagikan!
+      </p>
+
+      <div class="rounded-2xl border-3 border-[#3E2C23] overflow-hidden bg-[#FAF4E8]">
+        <canvas id="certCanvas" width="1000" height="700" class="w-full h-auto block"></canvas>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-3 pt-1">
+        <button id="downloadCertPngBtn" type="button" class="btn-block btn-pandan px-6 py-3 text-sm sm:text-base">
+          <span>⬇️</span> Unduh Sertifikat (PNG)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi Lencana Baru -->
+  <div id="badgeToast" class="fixed top-20 right-4 z-50 hidden max-w-xs bg-[#FFFDF9] text-[#3E2C23] border-3 border-[#3E2C23] border-b-6 rounded-2xl p-4 flex items-center gap-3 animate-pop shadow-xl">
+    <div id="badgeToastIcon" class="text-4xl">🎖️</div>
+    <div>
+      <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#D93829]">Lencana Baru Terbuka!</div>
+      <div id="badgeToastTitle" class="font-fredoka font-bold text-base">Penjelajah 5 Sila</div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. PENYIMPANAN OTOMATIS (LOCALSTORAGE), PROFIL SISWA & MISI HARIAN
+       ========================================================================== */
+    const STORAGE_KEY = 'pkn_buku_cerita_3d_v2';
+
+    const AVATAR_LIST = [
+      { emoji: '🦅', name: 'Elang Jawa' },
+      { emoji: '🦧', name: 'Orangutan Kalimantan' },
+      { emoji: '🐅', name: 'Harimau Sumatera' },
+      { emoji: '🦎', name: 'Komodo Flores' },
+      { emoji: '🐦', name: 'Cenderawasih Papua' },
+      { emoji: '🦏', name: 'Badak Ujung Kulon' },
+      { emoji: '🐃', name: 'Anoa Sulawesi' },
+      { emoji: '🐢', name: 'Penyu Derawan' }
+    ];
+
+    function getTodayDateStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    const DEFAULT_STATE = {
+      name: 'Siswa Hebat',
+      studentClass: 'Kelas 4 SD',
+      avatar: '🦅',
+      stars: 0,
+      flippedSilas: [],
+      solvedPuzzles: [],
+      exploredRegions: [0],
+      completedCases: [],
+      bestGameScore: 0,
+      bestQuizScore: 0,
+      bestQuizTotal: 6,
+      unlockedBadges: [],
+      darkMode: false,
+      streakDays: 1,
+      lastVisitDate: getTodayDateStr(),
+      dailyDate: getTodayDateStr(),
+      dailyCardsFlipped: 0,
+      dailyCasesDone: 0,
+      dailyGamesPlayed: 0,
+      dailyBonusClaimed: false
+    };
+
+    let appState = loadProgress();
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = { ...DEFAULT_STATE, ...JSON.parse(raw) };
+          const today = getTodayDateStr();
+          if (parsed.dailyDate !== today) {
+            // Cek apakah kemarin berkunjung untuk menghitung streak
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            const yStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+            parsed.streakDays = parsed.lastVisitDate === yStr ? (parsed.streakDays || 1) + 1 : 1;
+            parsed.lastVisitDate = today;
+            parsed.dailyDate = today;
+            parsed.dailyCardsFlipped = 0;
+            parsed.dailyCasesDone = 0;
+            parsed.dailyGamesPlayed = 0;
+            parsed.dailyBonusClaimed = false;
+          }
+          return parsed;
+        }
+      } catch (e) {}
+      return { ...DEFAULT_STATE };
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+      updateTopUI();
+      renderDailyMissions();
+      updateSmartBuddyAdvice();
+      checkAllBadges();
+    }
+
+    // Efek Bintang Terbang (Flying Star Particle) ke Header
+    function spawnFlyingStar(originEl) {
+      const targetEl = document.getElementById('starCounterPill');
+      if (!targetEl) return;
+
+      const tRect = targetEl.getBoundingClientRect();
+      let startX = window.innerWidth * 0.5;
+      let startY = window.innerHeight * 0.5;
+
+      if (originEl && originEl.getBoundingClientRect) {
+        const oRect = originEl.getBoundingClientRect();
+        if (oRect.width > 0 && oRect.height > 0) {
+          startX = oRect.left + oRect.width / 2;
+          startY = oRect.top + oRect.height / 2;
+        }
+      }
+
+      const star = document.createElement('div');
+      star.className = 'flying-star';
+      star.textContent = '⭐';
+      star.style.left = `${startX - 14}px`;
+      star.style.top = `${startY - 14}px`;
+      document.body.appendChild(star);
+
+      const dx = tRect.left + tRect.width / 2 - startX;
+      const dy = tRect.top + tRect.height / 2 - startY;
+
+      requestAnimationFrame(() => {
+        star.style.transform = `translate(${dx}px, ${dy}px) scale(0.55) rotate(240deg)`;
+        star.style.opacity = '0.2';
+      });
+
+      setTimeout(() => {
+        star.remove();
+        targetEl.classList.add('scale-115');
+        setTimeout(() => targetEl.classList.remove('scale-115'), 180);
+      }, 860);
+    }
+
+    function addStars(amount, originEl = null) {
+      appState.stars += amount;
+      if (originEl) {
+        for (let i = 0; i < Math.min(amount, 3); i++) {
+          setTimeout(() => spawnFlyingStar(originEl), i * 110);
+        }
+      } else {
+        spawnFlyingStar(null);
+      }
+      saveProgress();
+    }
+
+    function updateTopUI() {
+      document.getElementById('headerAvatar').textContent = appState.avatar;
+      document.getElementById('headerStudentName').textContent = appState.name;
+      document.getElementById('heroGreetingName').textContent = appState.name;
+      document.getElementById('totalStars').textContent = appState.stars;
+      document.getElementById('silaProgressBadge').textContent = `Dibuka: ${appState.flippedSilas.length}/5`;
+      document.getElementById('puzzleProgressBadge').textContent = `Tersusun: ${appState.solvedPuzzles.length}/5 Sila`;
+      document.getElementById('regionProgressBadge').textContent = `Dijelajahi: ${appState.exploredRegions.length}/6 Wilayah`;
+      document.getElementById('caseProgressBadge').textContent = `Selesai: ${appState.completedCases.length}/5 Kasus`;
+      document.getElementById('dailyStreakCount').textContent = appState.streakDays || 1;
+
+      if (appState.darkMode) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('themeToggle').textContent = '📖';
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.getElementById('themeToggle').textContent = '🖍️';
+      }
+    }
+
+    /* ==========================================================================
+       2. DATA MATERI PANCASILA, BHINNEKA, STUDI KASUS, GAME, KUIS & KAMUS
+       ========================================================================== */
+    const SILA_DATA = [
+      {
+        n: 1,
+        emoji: "⭐",
+        color: "#F4A226",
+        backBg: "#C27B11",
+        badgeBg: "bg-[#F4A226] text-[#2E1F16]",
+        title: "Ketuhanan Yang Maha Esa",
+        words: ["Ketuhanan", "Yang", "Maha", "Esa"],
+        lambang: "Bintang Emas",
+        makna: "Cahaya kerohanian bagi setiap manusia yang beriman dan bertakwa kepada Tuhan Yang Maha Esa.",
+        contoh: "Berdoa sebelum dan sesudah belajar, rajin beribadah, serta menghormati teman yang berbeda agama."
+      },
+      {
+        n: 2,
+        emoji: "⛓️",
+        color: "#D93829",
+        backBg: "#9E2216",
+        badgeBg: "bg-[#D93829] text-[#FFFDF9]",
+        title: "Kemanusiaan yang Adil dan Beradab",
+        words: ["Kemanusiaan", "yang", "Adil", "dan", "Beradab"],
+        lambang: "Rantai Emas",
+        makna: "Mata rantai persegi dan bulat melambangkan laki-laki dan perempuan yang saling terikat dan membantu.",
+        contoh: "Menolong teman yang terjatuh, berbicara santun kepada guru & orang tua, serta tidak mengejek teman."
+      },
+      {
+        n: 3,
+        emoji: "🌳",
+        color: "#2B8A57",
+        backBg: "#1C613C",
+        badgeBg: "bg-[#2B8A57] text-[#FFFDF9]",
+        title: "Persatuan Indonesia",
+        words: ["Persatuan", "Indonesia"],
+        lambang: "Pohon Beringin",
+        makna: "Tempat berteduh yang kokoh bagi seluruh rakyat Indonesia yang beragam suku dan budaya.",
+        contoh: "Melaksanakan piket kelas bersama-sama, rukun saat bermain, dan bangga memakai produk buatan Indonesia."
+      },
+      {
+        n: 4,
+        emoji: "🐂",
+        color: "#8C582B",
+        backBg: "#5E3919",
+        badgeBg: "bg-[#8C582B] text-[#FFFDF9]",
+        title: "Kerakyatan yang Dipimpin oleh Hikmat Kebijaksanaan dalam Permusyawaratan/Perwakilan",
+        words: ["Kerakyatan", "yang", "Dipimpin", "oleh", "Hikmat", "Kebijaksanaan", "dalam", "Permusyawaratan/Perwakilan"],
+        lambang: "Kepala Banteng",
+        makna: "Banteng adalah hewan sosial yang suka berkumpul, melambangkan musyawarah untuk mufakat.",
+        contoh: "Memilih ketua kelas dengan musyawarah, berani menyampaikan pendapat, dan menerima hasil keputusan bersama."
+      },
+      {
+        n: 5,
+        emoji: "🌾",
+        color: "#246EB9",
+        backBg: "#174B82",
+        badgeBg: "bg-[#246EB9] text-[#FFFDF9]",
+        title: "Keadilan Sosial bagi Seluruh Rakyat Indonesia",
+        words: ["Keadilan", "Sosial", "bagi", "Seluruh", "Rakyat", "Indonesia"],
+        lambang: "Padi dan Kapas",
+        makna: "Padi (pangan) dan kapas (sandang) melambangkan kebutuhan pokok seluruh rakyat Indonesia secara adil.",
+        contoh: "Bersikap adil saat membagi tugas kelompok, gemar menabung, tidak boros, dan berbagi bekal dengan teman."
+      }
+    ];
+
+    const BHINNEKA_REGIONS = [
+      {
+        name: "Sumatera",
+        icon: "🏛️",
+        suku: "Aceh, Batak, Minangkabau, Melayu, Palembang",
+        rumah: "Rumah Gadang & Rumah Bolon",
+        budaya: "Tari Saman, Tari Piring, Rendang, Pempek",
+        pesan: "Meskipun memiliki beragam bahasa dan tarian daerah, masyarakat Sumatera hidup rukun saling menghormati."
+      },
+      {
+        name: "Jawa",
+        icon: "🎭",
+        suku: "Jawa, Sunda, Betawi, Madura",
+        rumah: "Rumah Joglo & Rumah Kebaya",
+        budaya: "Wayang Kulit, Angklung, Batik, Tari Jaipong",
+        pesan: "Batik dan Angklung adalah warisan budaya Indonesia yang harus kita banggakan dan lestarikan bersama."
+      },
+      {
+        name: "Kalimantan",
+        icon: "🛶",
+        suku: "Dayak, Banjar, Kutai",
+        rumah: "Rumah Betang (Rumah Panjang)",
+        budaya: "Pasar Terapung, Tari Giring-Giring, Kain Sasirangan",
+        pesan: "Rumah Betang dihuni banyak keluarga secara bersama-sama, mengajarkan nilai gotong royong dan kebersamaan."
+      },
+      {
+        name: "Sulawesi",
+        icon: "⛵",
+        suku: "Bugis, Makassar, Toraja, Minahasa",
+        rumah: "Rumah Tongkonan",
+        budaya: "Kapal Pinisi, Tari Kipas Pakarena, Coto Makassar",
+        pesan: "Semangat pelaut ulung Kapal Pinisi mengajarkan kita untuk pantang menyerah dan bekerja sama mencapai tujuan."
+      },
+      {
+        name: "Bali & Nusa Tenggara",
+        icon: "🌺",
+        suku: "Bali, Sasak, Sumba, Flores",
+        rumah: "Gapura Candi Bentar & Bale Lumbung",
+        budaya: "Tari Kecak, Tari Pendet, Kain Tenun Ikat, Komodo",
+        pesan: "Toleransi antarumat beragama dan tradisi saling membantu (Ngayah) menjaga keharmonisan masyarakat."
+      },
+      {
+        name: "Maluku & Papua",
+        icon: "🐦",
+        suku: "Ambon, Ternate, Asmat, Dani, Sentani",
+        rumah: "Rumah Baileo & Rumah Honai",
+        budaya: "Alat Musik Tifa, Tari Cakalele, Papeda, Burung Cenderawasih",
+        pesan: "Semboyan Pela Gandong mengajarkan persaudaraan sejati meski berbeda pulau, suku, maupun keyakinan."
+      }
+    ];
+
+    const CASE_STUDIES = [
+      {
+        title: "Teman Lupa Membawa Bekal",
+        scene: "Saat jam istirahat, Raka melihat Edo duduk murung di bangku kelas karena lupa membawa bekal makanan dan uang saku. Raka membawa roti isi yang cukup banyak.",
+        icon: "🥪",
+        sila: "Sila ke-2 & ke-5",
+        options: [
+          {
+            text: "Membiarkan Edo kelaparan karena itu salahnya sendiri lupa membawa bekal.",
+            ok: false,
+            feedback: "Kurang tepat. Sesama teman kita harus peduli dan saling menolong saat ada yang kesusahan."
+          },
+          {
+            text: "Berbagi sebagian roti dengan tulus dan mengajak Edo makan bersama.",
+            ok: true,
+            feedback: "Hebat! Berbagi dengan teman yang membutuhkan mencerminkan kemanusiaan (Sila ke-2) dan keadilan sosial (Sila ke-5)."
+          },
+          {
+            text: "Mengejek Edo di depan teman-teman lainnya.",
+            ok: false,
+            feedback: "Tidak boleh dilakukan! Mengejek teman bertentangan dengan nilai kemanusiaan yang adil dan beradab."
+          }
+        ]
+      },
+      {
+        title: "Perbedaan Pendapat Tujuan Karyawisata",
+        scene: "Kelas 4 sedang berdiskusi menentukan tempat karyawisata. Sebagian siswa ingin ke Museum Sejarah, sedangkan sebagian lagi ingin ke Kebun Binatang.",
+        icon: "🚌",
+        sila: "Sila ke-4",
+        options: [
+          {
+            text: "Memaksakan keinginan sendiri dan marah jika tidak dipilih.",
+            ok: false,
+            feedback: "Tidak tepat. Dalam musyawarah kita tidak boleh memaksakan kehendak kepada orang lain."
+          },
+          {
+            text: "Berdiskusi dengan tenang, mendengarkan alasan tiap kelompok, lalu mengambil keputusan bersama.",
+            ok: true,
+            feedback: "Tepat sekali! Mengutamakan musyawarah untuk mencapai mufakat adalah pengamalan Sila ke-4 Pancasila."
+          },
+          {
+            text: "Keluar dari kelas dan tidak mau ikut berdiskusi.",
+            ok: false,
+            feedback: "Kurang baik. Kita sebaiknya ikut serta dalam musyawarah dan menghargai pendapat teman."
+          }
+        ]
+      },
+      {
+        title: "Teman Berbeda Agama Sedang Beribadah",
+        scene: "Saat bermain di rumah Siti pada hari Minggu pagi, temannya yang beragama Kristen pamit sebentar untuk pergi beribadah ke gereja bersama keluarganya.",
+        icon: "🕊️",
+        sila: "Sila ke-1",
+        options: [
+          {
+            text: "Melarangnya pergi agar tetap menemani bermain.",
+            ok: false,
+            feedback: "Kurang tepat. Setiap orang berhak menjalankan ibadah sesuai agama dan kepercayaannya."
+          },
+          {
+            text: "Mempersilakan dengan ramah dan melanjutkan bermain setelah ia selesai beribadah.",
+            ok: true,
+            feedback: "Luar biasa! Menghormati teman yang berbeda agama saat beribadah adalah wujud toleransi Sila ke-1."
+          },
+          {
+            text: "Menertawakan cara ibadah temannya.",
+            ok: false,
+            feedback: "Tidak terpuji! Kita harus selalu menghormati keyakinan dan cara ibadah setiap pemeluk agama."
+          }
+        ]
+      },
+      {
+        title: "Sampah Berserakan di Halaman Sekolah",
+        scene: "Setelah upacara bendera selesai, terlihat beberapa bungkus plastik dan daun kering berserakan di halaman sekolah.",
+        icon: "♻️",
+        sila: "Sila ke-3",
+        options: [
+          {
+            text: "Mengajak teman-teman bekerja bakti memungut sampah dan membuangnya ke tempat sampah.",
+            ok: true,
+            feedback: "Keren! Bekerja bakti menjaga lingkungan sekolah bersama teman menumbuhkan rasa persatuan (Sila ke-3)."
+          },
+          {
+            text: "Pura-pura tidak melihat karena itu tugas penjaga sekolah.",
+            ok: false,
+            feedback: "Kurang tepat. Menjaga kebersihan sekolah adalah kewajiban seluruh warga sekolah, termasuk siswa."
+          },
+          {
+            text: "Menendang sampah ke bawah pohon agar tidak terlihat.",
+            ok: false,
+            feedback: "Jangan dilakukan! Menyembunyikan sampah membuat lingkungan sekolah tetap kotor."
+          }
+        ]
+      },
+      {
+        title: "Membagi Tugas Kelompok Menggambar Peta",
+        scene: "Kelompok Melati mendapat tugas membuat poster pulau-pulau Indonesia. Ada anggota yang pandai menggambar, ada yang rapi menulis, dan ada yang pandai mewarnai.",
+        icon: "🎨",
+        sila: "Sila ke-5",
+        options: [
+          {
+            text: "Menyuruh satu orang saja yang mengerjakan semuanya.",
+            ok: false,
+            feedback: "Tidak adil! Tugas kelompok harus dikerjakan bersama-sama sesuai kemampuan masing-masing."
+          },
+          {
+            text: "Membagi tugas secara adil sesuai keahlian tiap anggota agar selesai tepat waktu.",
+            ok: true,
+            feedback: "Sempurna! Bersikap adil dan bekerja sama dalam kelompok adalah wujud Sila ke-5 dan Sila ke-3."
+          },
+          {
+            text: "Berebut alat mewarnai sehingga poster menjadi rusak.",
+            ok: false,
+            feedback: "Kurang baik. Kerja kelompok membutuhkan kerukunan dan sikap saling menghargai."
+          }
+        ]
+      }
+    ];
+
+    const GAME_BY_LEVEL = {
+      mudah: [
+        { text: "Mendapatkan kasih sayang dari ayah dan ibu", ans: "hak", icon: "💖" },
+        { text: "Menaati peraturan di sekolah", ans: "kewajiban", icon: "🏫" },
+        { text: "Bermain dan beristirahat di rumah", ans: "hak", icon: "⚽" },
+        { text: "Membuang sampah pada tempatnya", ans: "kewajiban", icon: "🗑️" },
+        { text: "Mendapatkan makanan sehat dari orang tua", ans: "hak", icon: "🍲" },
+        { text: "Menghormati guru dan orang tua", ans: "kewajiban", icon: "🙏" },
+        { text: "Belajar dengan nyaman di kelas", ans: "hak", icon: "📖" },
+        { text: "Merapikan mainan setelah selesai bermain", ans: "kewajiban", icon: "🧸" }
+      ],
+      sedang: [
+        { text: "Mendapatkan bimbingan dan nilai dari guru di sekolah", ans: "hak", icon: "📚" },
+        { text: "Melaksanakan jadwal piket kebersihan kelas", ans: "kewajiban", icon: "🧹" },
+        { text: "Menyampaikan pendapat saat diskusi kelompok", ans: "hak", icon: "🙋" },
+        { text: "Mengerjakan pekerjaan rumah (PR) tepat waktu", ans: "kewajiban", icon: "✏️" },
+        { text: "Mendapatkan pelayanan kesehatan saat sakit", ans: "hak", icon: "🏥" },
+        { text: "Menjaga ketenangan saat belajar di perpustakaan", ans: "kewajiban", icon: "🤫" },
+        { text: "Menggunakan fasilitas taman bermain di lingkungan", ans: "hak", icon: "🛝" },
+        { text: "Menghargai teman yang berbeda suku dan agama", ans: "kewajiban", icon: "🤝" }
+      ],
+      tantangan: [
+        { text: "Memperoleh perlindungan dari kekerasan dan perundungan", ans: "hak", icon: "🛡️" },
+        { text: "Menghemat penggunaan air bersih dan listrik di rumah", ans: "kewajiban", icon: "💡" },
+        { text: "Memiliki akta kelahiran dan identitas kewarganegaraan", ans: "hak", icon: "🪪" },
+        { text: "Mematuhi rambu-rambu lalu lintas saat menyeberang jalan", ans: "kewajiban", icon: "🚦" },
+        { text: "Mengembangkan bakat seni dan olahraga di sekolah", ans: "hak", icon: "🏅" },
+        { text: "Menjaga nama baik keluarga, sekolah, dan bangsa", ans: "kewajiban", icon: "🇮🇩" },
+        { text: "Mendapatkan lingkungan hidup yang bersih dan sehat", ans: "hak", icon: "🌱" },
+        { text: "Melaksanakan hasil keputusan musyawarah dengan tanggung jawab", ans: "kewajiban", icon: "📜" }
+      ]
+    };
+
+    const QUIZ_BY_LEVEL = {
+      mudah: [
+        {
+          q: "Apa lambang sila ke-1 Pancasila?",
+          o: ["Bintang Emas", "Pohon Beringin", "Rantai Emas", "Kepala Banteng"],
+          a: 0,
+          exp: "Bintang Emas adalah lambang Sila ke-1: Ketuhanan Yang Maha Esa."
+        },
+        {
+          q: "Berdoa sebelum makan dan belajar adalah contoh pengamalan sila ke...",
+          o: ["Sila ke-1", "Sila ke-2", "Sila ke-3", "Sila ke-4"],
+          a: 0,
+          exp: "Berdoa kepada Tuhan adalah pengamalan Sila ke-1."
+        },
+        {
+          q: "Apa lambang sila ke-3 Pancasila?",
+          o: ["Padi dan Kapas", "Pohon Beringin", "Bintang Emas", "Rantai Emas"],
+          a: 1,
+          exp: "Pohon Beringin melambangkan Sila ke-3: Persatuan Indonesia."
+        },
+        {
+          q: "Menolong teman yang terjatuh saat bermain sesuai dengan sila ke...",
+          o: ["Sila ke-1", "Sila ke-2", "Sila ke-4", "Sila ke-5"],
+          a: 1,
+          exp: "Menolong sesama manusia adalah pengamalan Sila ke-2."
+        },
+        {
+          q: "Apa warna bendera negara Indonesia?",
+          o: ["Putih Biru", "Merah Putih", "Merah Kuning", "Hijau Putih"],
+          a: 1,
+          exp: "Bendera negara Indonesia adalah Sang Saka Merah Putih."
+        },
+        {
+          q: "Manakah yang termasuk kewajiban siswa di kelas?",
+          o: ["Mendapat nilai bagus", "Mendengarkan penjelasan guru", "Mendapat pujian", "Bermain saat pelajaran"],
+          a: 1,
+          exp: "Mendengarkan penjelasan guru saat belajar adalah kewajiban siswa."
+        }
+      ],
+      sedang: [
+        {
+          q: "Saat memilih ketua kelas dengan cara berdiskusi bersama, kita mengamalkan sila ke...",
+          o: ["Sila ke-2", "Sila ke-3", "Sila ke-4", "Sila ke-5"],
+          a: 2,
+          exp: "Musyawarah untuk mufakat adalah ciri utama Sila ke-4."
+        },
+        {
+          q: "Apa arti semboyan negara Indonesia 'Bhinneka Tunggal Ika'?",
+          o: ["Bersatu kita teguh", "Berbeda-beda tetapi tetap satu jua", "Maju terus pantang mundur", "Rajin pangkal pandai"],
+          a: 1,
+          exp: "Bhinneka Tunggal Ika berasal dari kitab Sutasoma yang berarti berbeda-beda tetapi tetap satu jua."
+        },
+        {
+          q: "Lambang Padi dan Kapas pada sila ke-5 melambangkan...",
+          o: ["Keberanian dan kekuatan", "Pangan dan sandang", "Persatuan dan kesatuan", "Ketuhanan dan ibadah"],
+          a: 1,
+          exp: "Padi melambangkan pangan (makanan) dan kapas melambangkan sandang (pakaian)."
+        },
+        {
+          q: "Rumah adat Tongkonan berasal dari provinsi...",
+          o: ["Sumatera Barat", "Sulawesi Selatan", "Kalimantan Barat", "Papua"],
+          a: 1,
+          exp: "Rumah Tongkonan adalah rumah adat suku Toraja di Sulawesi Selatan."
+        },
+        {
+          q: "Manakah contoh sikap yang mencerminkan Sila ke-5 di sekolah?",
+          o: ["Berdoa sebelum pulang", "Membagi tugas piket secara adil", "Mengikuti upacara bendera", "Menghormati teman beribadah"],
+          a: 1,
+          exp: "Bersikap adil kepada semua teman adalah wujud Sila ke-5: Keadilan Sosial."
+        },
+        {
+          q: "Hak dan kewajiban harus dijalankan secara...",
+          o: ["Hak saja yang didahulukan", "Seimbang dan penuh tanggung jawab", "Kewajiban diabaikan", "Sesuka hati"],
+          a: 1,
+          exp: "Pelaksanaan hak dan kewajiban secara seimbang menciptakan kehidupan yang harmonis."
+        }
+      ],
+      tantangan: [
+        {
+          q: "Mata rantai berbentuk persegi dan lingkaran pada lambang Sila ke-2 melambangkan...",
+          o: ["Siang dan malam", "Laki-laki dan perempuan yang saling terikat dan membantu", "Kota dan desa", "Gunung dan lautan"],
+          a: 1,
+          exp: "Mata rantai persegi (laki-laki) dan lingkaran (perempuan) melambangkan hubungan manusia yang saling membutuhkan."
+        },
+        {
+          q: "Garis hitam tebal yang melintang di tengah Perisai Garuda Pancasila melambangkan...",
+          o: ["Batas antarprovinsi", "Garis Khatulistiwa yang melewati Indonesia", "Sungai terpanjang di Indonesia", "Jalur perdagangan laut"],
+          a: 1,
+          exp: "Garis hitam tebal melambangkan bahwa Indonesia dilalui oleh Garis Khatulistiwa."
+        },
+        {
+          q: "Apabila dalam musyawarah tidak tercapai kata mufakat setelah berdiskusi, langkah demokratis berikutnya adalah...",
+          o: ["Membubarkan musyawarah", "Pemungutan suara terbanyak (voting)", "Membiarkan ketua memilih sendiri", "Bertengkar mempertahankan pendapat"],
+          a: 1,
+          exp: "Jika mufakat belum tercapai, pengambilan keputusan dapat dilakukan melalui voting dengan lapang dada."
+        },
+        {
+          q: "Berikut ini yang merupakan hubungan antara hak dan kewajiban di jalan raya adalah...",
+          o: ["Hak mendapat jalan mulus, kewajiban mematuhi rambu lalu lintas", "Hak mengebut, kewajiban membunyikan klakson", "Hak parkir sembarangan, kewajiban membayar", "Tidak ada kewajiban bagi pejalan kaki"],
+          a: 0,
+          exp: "Setiap pengguna jalan berhak atas keselamatan dan berkewajiban mematuhi aturan lalu lintas."
+        },
+        {
+          q: "Tradisi 'Pela Gandong' yang menjunjung tinggi persaudaraan lintas agama berasal dari daerah...",
+          o: ["Aceh", "Maluku", "Bali", "Jawa Tengah"],
+          a: 1,
+          exp: "Pela Gandong adalah budaya persaudaraan luhur masyarakat Maluku."
+        },
+        {
+          q: "Jumlah bulu pada masing-masing sayap Burung Garuda Pancasila adalah 17 helai yang melambangkan...",
+          o: ["Tanggal kemerdekaan Indonesia (17 Agustus)", "Jumlah provinsi di Indonesia", "Bulan kemerdekaan Indonesia", "Tahun kemerdekaan Indonesia"],
+          a: 0,
+          exp: "17 bulu sayap, 8 bulu ekor, 19 bulu pangkal ekor, dan 45 bulu leher melambangkan 17-08-1945."
+        }
+      ]
+    };
+
+    const GLOSSARY_TERMS = [
+      { term: "Musyawarah", def: "Membahas suatu masalah bersama-sama dengan tenang untuk mengambil keputusan." },
+      { term: "Mufakat", def: "Kesepakatan bersama yang dihasilkan setelah melakukan musyawarah." },
+      { term: "Toleransi", def: "Sikap saling menghormati dan menghargai perbedaan agama, suku, maupun pendapat." },
+      { term: "Bhinneka Tunggal Ika", def: "Semboyan bangsa Indonesia yang artinya berbeda-beda tetapi tetap satu jua." },
+      { term: "Hak", def: "Sesuatu yang pantas atau semestinya diterima oleh setiap anak maupun warga negara." },
+      { term: "Kewajiban", def: "Sesuatu yang harus dilaksanakan dengan penuh rasa tanggung jawab." },
+      { term: "Khatulistiwa", def: "Garis khayal yang membelah bumi menjadi bagian utara dan selatan, dilambangkan garis hitam pada Perisai Garuda." }
+    ];
+
+    const BADGES_DATA = [
+      { id: 'sila_explorer', icon: '⭐', title: 'Penjelajah 5 Sila', desc: 'Membuka semua 5 kartu sila Pancasila.' },
+      { id: 'puzzle_master', icon: '🧩', title: 'Ahli Susun Sila', desc: 'Menyusun bunyi ke-5 sila Pancasila dengan benar.' },
+      { id: 'bhinneka_duta', icon: '🌏', title: 'Duta Kebhinekaan', desc: 'Menjelajahi minimal 4 wilayah Nusantara.' },
+      { id: 'case_hero', icon: '🤔', title: 'Teladan Sikap', desc: 'Menyelesaikan minimal 3 studi kasus sikap.' },
+      { id: 'case_master', icon: '💖', title: 'Pahlawan Karakter', desc: 'Menyelesaikan semua 5 studi kasus sikap.' },
+      { id: 'game_winner', icon: '🎯', title: 'Jagoan Hak & Kewajiban', desc: 'Meraih skor minimal 6 di game Hak & Kewajiban.' },
+      { id: 'quiz_gold', icon: '🏆', title: 'Juara Kuis Emas', desc: 'Menjawab benar semua (6/6) soal kuis!' },
+      { id: 'star_collector', icon: '🌟', title: 'Kolektor 25 Bintang', desc: 'Mengumpulkan total 25 bintang belajar.' }
+    ];
+
+    /* ==========================================================================
+       3. EFEK SUARA MARIMBA / KALIMBA LEMBUT & NARASI SUARA BAHASA INDONESIA
+       ========================================================================== */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playMarimbaNote(freq, startTime, duration = 0.28, volume = 0.14) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const overtone = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const overGain = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      overtone.type = 'sine';
+      overtone.frequency.setValueAtTime(freq * 4, startTime);
+      overGain.gain.setValueAtTime(volume * 0.25, startTime);
+      overGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.045);
+
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.linearRampToValueAtTime(volume, startTime + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+
+      osc.connect(gain);
+      overtone.connect(overGain);
+      overGain.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(startTime);
+      overtone.start(startTime);
+      osc.stop(startTime + duration + 0.02);
+      overtone.stop(startTime + duration + 0.02);
+    }
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        if (type === 'click') {
+          playMarimbaNote(587.33, now, 0.16, 0.13);
+        } else if (type === 'flip') {
+          playMarimbaNote(440.00, now, 0.14, 0.11);
+          playMarimbaNote(554.37, now + 0.05, 0.18, 0.11);
+        } else if (type === 'correct') {
+          [523.25, 659.25, 783.99, 880.00].forEach((f, idx) => {
+            playMarimbaNote(f, now + idx * 0.075, 0.34, 0.15);
+          });
+        } else if (type === 'wrong') {
+          playMarimbaNote(329.63, now, 0.22, 0.13);
+          playMarimbaNote(261.63, now + 0.11, 0.28, 0.13);
+        } else if (type === 'win') {
+          [523.25, 659.25, 783.99, 1046.50, 880.00, 1046.50].forEach((f, idx) => {
+            playMarimbaNote(f, now + idx * 0.1, 0.42, 0.16);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function speakText(text, onEndCallback = null) {
+      if (!soundEnabled) {
+        if (onEndCallback) setTimeout(onEndCallback, 2500);
+        return;
+      }
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'id-ID';
+          utterance.rate = 0.96;
+          utterance.pitch = 1.05;
+          if (onEndCallback) {
+            utterance.onend = onEndCallback;
+            utterance.onerror = onEndCallback;
+          }
+          window.speechSynthesis.speak(utterance);
+        } else if (onEndCallback) {
+          setTimeout(onEndCallback, 3000);
+        }
+      } catch (e) {
+        if (onEndCallback) setTimeout(onEndCallback, 3000);
+      }
+    }
+
+    /* ==========================================================================
+       4. KONFETI KERTAS WARNA-WARNI & SAMPUL BUKU PEMBUKA
+       ========================================================================== */
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti(count = 60) {
+      const colors = ['#D93829', '#F4A226', '#2B8A57', '#246EB9', '#FFFDF9', '#C98E56'];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: window.innerWidth * (0.2 + Math.random() * 0.6),
+          y: window.innerHeight * 0.45,
+          vx: (Math.random() - 0.5) * 15,
+          vy: -Math.random() * 13 - 4,
+          size: Math.random() * 9 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 14,
+          life: 1.0
+        });
+      }
+    }
+
+    function updateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      for (let i = confettiParticles.length - 1; i >= 0; i--) {
+        const p = confettiParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.42;
+        p.vx *= 0.98;
+        p.rot += p.vRot;
+        p.life -= 0.014;
+
+        if (p.life <= 0 || p.y > confettiCanvas.height + 20) {
+          confettiParticles.splice(i, 1);
+          continue;
+        }
+
+        cCtx.save();
+        cCtx.globalAlpha = Math.max(0, p.life);
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.strokeStyle = '#3E2C23';
+        cCtx.lineWidth = 1;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        cCtx.strokeRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        cCtx.restore();
+      }
+      requestAnimationFrame(updateConfetti);
+    }
+    requestAnimationFrame(updateConfetti);
+
+    // Logika Layar Sampul Pembuka Buku Cerita
+    const bookSplash = document.getElementById('bookSplash');
+    document.getElementById('openBookBtn').addEventListener('click', () => {
+      soundEnabled = true;
+      document.getElementById('soundToggle').textContent = '🔊';
+      playTone('win');
+      launchConfetti(65);
+      bookSplash.classList.add('is-opened');
+      speakText(`Selamat datang di Buku Cerita Pancasila Sekolah Dasar, ${appState.name}!`);
+    });
+
+    document.getElementById('skipSplashBtn').addEventListener('click', () => {
+      soundEnabled = false;
+      document.getElementById('soundToggle').textContent = '🔇';
+      bookSplash.classList.add('is-opened');
+    });
+
+    // Indikator Progres Bacaan Pita Merah-Putih
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      document.getElementById('readingProgressBar').style.width = `${pct}%`;
+    });
+
+    // Animasi Scroll-Reveal IntersectionObserver
+    function initScrollReveal() {
+      const sections = document.querySelectorAll('.reveal-section');
+      if (!('IntersectionObserver' in window)) {
+        sections.forEach(s => s.classList.add('is-visible'));
+        return;
+      }
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+          }
+        });
+      }, { threshold: 0.08 });
+      sections.forEach(s => observer.observe(s));
+    }
+
+    /* ==========================================================================
+       5. PANGGUNG 3D PERISAI GARUDA: RAYCASTING, AURA CINCIN & TUR OTOMATIS
+       ========================================================================== */
+    let scene, camera, renderer, mainGroup, shieldGroup, dustField, auraRingMesh;
+    let medalMeshes = [];
+    let isDragging = false;
+    let pointerDownPos = { x: 0, y: 0 };
+    let autoRotate3D = true;
+    let prevPointer = { x: 0, y: 0 };
+    let targetRotation = { x: 0.08, y: 0 };
+    let currentFocus = 0;
+    let isTourRunning = false;
+    let tourStep = 0;
+    let tourTimeout = null;
+
+    function createEmblemTexture(emoji, bgColor, borderColor, labelText) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createRadialGradient(128, 110, 24, 128, 128, 122);
+      grad.addColorStop(0, '#FFFDF9');
+      grad.addColorStop(0.58, bgColor);
+      grad.addColorStop(1, borderColor);
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(128, 128, 120, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.lineWidth = 14;
+      ctx.strokeStyle = '#F4A226';
+      ctx.stroke();
+
+      ctx.font = '108px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(emoji, 128, 120);
+
+      if (labelText) {
+        ctx.fillStyle = '#FFFDF9';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText(labelText, 128, 212);
+      }
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.needsUpdate = true;
+      return texture;
+    }
+
+    function initThreeStage() {
+      const canvas = document.getElementById('threeCanvas');
+      const container = canvas.parentElement;
+
+      if (typeof THREE === 'undefined') {
+        canvas.classList.add('hidden');
+        document.getElementById('webglFallback').classList.remove('hidden');
+        return;
+      }
+
+      try {
+        scene = new THREE.Scene();
+
+        const width = container.clientWidth || 600;
+        const height = container.clientHeight || 400;
+        camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+        camera.position.set(0, 0.35, 6.4);
+
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+        const ambientLight = new THREE.AmbientLight(0xFFF6E5, 0.9);
+        scene.add(ambientLight);
+
+        const warmKeyLight = new THREE.DirectionalLight(0xFFE7BA, 1.15);
+        warmKeyLight.position.set(4, 6, 6);
+        scene.add(warmKeyLight);
+
+        const rimLight = new THREE.PointLight(0xF4A226, 0.9, 16);
+        rimLight.position.set(-4, 1, 4);
+        scene.add(rimLight);
+
+        mainGroup = new THREE.Group();
+        scene.add(mainGroup);
+
+        // Alas Panggung Kayu Melingkar
+        const woodStageGroup = new THREE.Group();
+        woodStageGroup.position.set(0, -1.72, 0);
+        mainGroup.add(woodStageGroup);
+
+        const topWood = new THREE.Mesh(
+          new THREE.CylinderGeometry(2.15, 2.25, 0.22, 48),
+          new THREE.MeshStandardMaterial({ color: 0xC98E56, roughness: 0.65, metalness: 0.08 })
+        );
+        woodStageGroup.add(topWood);
+
+        const baseWood = new THREE.Mesh(
+          new THREE.CylinderGeometry(2.35, 2.45, 0.16, 48),
+          new THREE.MeshStandardMaterial({ color: 0x8C582B, roughness: 0.72, metalness: 0.05 })
+        );
+        baseWood.position.y = -0.18;
+        woodStageGroup.add(baseWood);
+
+        const standMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.14, 0.24, 0.45, 24),
+          new THREE.MeshStandardMaterial({ color: 0xD49B35, metalness: 0.45, roughness: 0.35 })
+        );
+        standMesh.position.y = 0.25;
+        woodStageGroup.add(standMesh);
+
+        // Grup Perisai Garuda
+        shieldGroup = new THREE.Group();
+        shieldGroup.position.y = 0.12;
+        mainGroup.add(shieldGroup);
+
+        const shieldShape = new THREE.Shape();
+        shieldShape.moveTo(0, 1.35);
+        shieldShape.quadraticCurveTo(0.85, 1.35, 1.15, 1.05);
+        shieldShape.lineTo(1.05, -0.15);
+        shieldShape.quadraticCurveTo(0.95, -0.95, 0, -1.45);
+        shieldShape.quadraticCurveTo(-0.95, -0.95, -1.05, -0.15);
+        shieldShape.lineTo(-1.15, 1.05);
+        shieldShape.quadraticCurveTo(-0.85, 1.35, 0, 1.35);
+
+        const shieldGeo = new THREE.ExtrudeGeometry(shieldShape, {
+          depth: 0.22,
+          bevelEnabled: true,
+          bevelSegments: 4,
+          steps: 1,
+          bevelSize: 0.08,
+          bevelThickness: 0.08
+        });
+        shieldGeo.center();
+
+        const shieldMesh = new THREE.Mesh(
+          shieldGeo,
+          new THREE.MeshStandardMaterial({ color: 0xF4A226, metalness: 0.42, roughness: 0.28 })
+        );
+        shieldGroup.add(shieldMesh);
+
+        const innerShield = new THREE.Mesh(
+          shieldGeo,
+          new THREE.MeshStandardMaterial({ color: 0xD93829, roughness: 0.38, metalness: 0.08 })
+        );
+        innerShield.scale.set(0.88, 0.88, 1.06);
+        shieldGroup.add(innerShield);
+
+        const whitePanel = new THREE.Mesh(
+          new THREE.BoxGeometry(1.62, 0.78, 0.39),
+          new THREE.MeshStandardMaterial({ color: 0xFFFDF9, roughness: 0.35 })
+        );
+        whitePanel.position.set(0, -0.42, 0);
+        shieldGroup.add(whitePanel);
+
+        const equatorMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(1.92, 0.14, 0.42),
+          new THREE.MeshStandardMaterial({ color: 0x3E2C23, roughness: 0.45 })
+        );
+        shieldGroup.add(equatorMesh);
+
+        const centerBadgeGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.45, 32);
+        centerBadgeGeo.rotateX(Math.PI / 2);
+        const centerBadge = new THREE.Mesh(
+          centerBadgeGeo,
+          new THREE.MeshStandardMaterial({ color: 0x3E2C23, roughness: 0.35 })
+        );
+        shieldGroup.add(centerBadge);
+
+        // Cincin Aura Cahaya Emas Berputar di Sekitar Medali yang Dipilih
+        const auraGeo = new THREE.TorusGeometry(0.95, 0.045, 16, 48);
+        const auraMat = new THREE.MeshStandardMaterial({
+          color: 0xF4A226,
+          emissive: 0xF4A226,
+          emissiveIntensity: 0.65,
+          roughness: 0.2
+        });
+        auraRingMesh = new THREE.Mesh(auraGeo, auraMat);
+        auraRingMesh.position.set(0, 0.15, 1.55);
+        auraRingMesh.visible = false;
+        mainGroup.add(auraRingMesh);
+
+        // 5 Medali Simbol Sila Pancasila
+        const positions = [
+          { x: 0, y: 0.12, z: 0.34, scale: 0.62 },
+          { x: 1.55, y: 0.82, z: 0.36, scale: 0.75 },
+          { x: 1.45, y: -0.65, z: 0.36, scale: 0.75 },
+          { x: -1.45, y: -0.65, z: 0.36, scale: 0.75 },
+          { x: -1.55, y: 0.82, z: 0.36, scale: 0.75 }
+        ];
+
+        SILA_DATA.forEach((sila, idx) => {
+          const tex = createEmblemTexture(sila.emoji, sila.color, '#3E2C23', 'SILA ' + sila.n);
+          const coinGeo = new THREE.CylinderGeometry(0.58, 0.58, 0.15, 36);
+          coinGeo.rotateX(Math.PI / 2);
+
+          const rimMat = new THREE.MeshStandardMaterial({ color: 0xF4A226, metalness: 0.45, roughness: 0.28 });
+          const faceMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.32 });
+
+          const medal = new THREE.Mesh(coinGeo, [rimMat, faceMat, faceMat]);
+          const pos = positions[idx];
+          medal.position.set(pos.x, pos.y, pos.z);
+          medal.scale.setScalar(pos.scale);
+          medal.userData = {
+            basePos: new THREE.Vector3(pos.x, pos.y, pos.z),
+            baseScale: pos.scale,
+            silaIndex: idx + 1,
+            phase: idx * 1.2
+          };
+
+          mainGroup.add(medal);
+          medalMeshes.push(medal);
+        });
+
+        // Partikel Kunang-Kunang / Bintang Emas 3D
+        const dustGeo = new THREE.BufferGeometry();
+        const dustCount = 95;
+        const dustPositions = new Float32Array(dustCount * 3);
+        for (let i = 0; i < dustCount * 3; i += 3) {
+          dustPositions[i] = (Math.random() - 0.5) * 9.5;
+          dustPositions[i + 1] = (Math.random() - 0.5) * 6.5;
+          dustPositions[i + 2] = (Math.random() - 0.5) * 5 - 0.8;
+        }
+        dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+        const dustMat = new THREE.PointsMaterial({
+          color: 0xF4A226,
+          size: 0.13,
+          transparent: true,
+          opacity: 0.85
+        });
+        dustField = new THREE.Points(dustGeo, dustMat);
+        scene.add(dustField);
+
+        // Raycasting: Klik Langsung Medali Sila di Kanvas 3D
+        const raycaster = new THREE.Raycaster();
+        const mouseVec = new THREE.Vector2();
+
+        canvas.addEventListener('pointerdown', (e) => {
+          isDragging = true;
+          prevPointer = { x: e.clientX, y: e.clientY };
+          pointerDownPos = { x: e.clientX, y: e.clientY };
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          const rect = canvas.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            mouseVec.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            mouseVec.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          }
+
+          if (!isDragging) return;
+          const dx = e.clientX - prevPointer.x;
+          const dy = e.clientY - prevPointer.y;
+          targetRotation.y += dx * 0.009;
+          targetRotation.x = Math.max(-0.55, Math.min(0.55, targetRotation.x + dy * 0.007));
+          prevPointer = { x: e.clientX, y: e.clientY };
+        });
+
+        window.addEventListener('pointerup', (e) => {
+          if (isDragging) {
+            const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+            // Jika ketukan singkat (bukan geser), lakukan raycast ke medali 3D
+            if (dist < 6 && e.target === canvas) {
+              const rect = canvas.getBoundingClientRect();
+              mouseVec.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+              mouseVec.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+              raycaster.setFromCamera(mouseVec, camera);
+              const hits = raycaster.intersectObjects(medalMeshes);
+              if (hits.length > 0) {
+                stopTour3D();
+                const clickedSila = hits[0].object.userData.silaIndex;
+                focus3DSila(currentFocus === clickedSila ? 0 : clickedSila);
+              }
+            }
+          }
+          isDragging = false;
+        });
+
+        window.addEventListener('resize', () => {
+          if (!renderer || !camera) return;
+          const w = container.clientWidth;
+          const h = container.clientHeight;
+          if (w > 0 && h > 0) {
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+          }
+        });
+
+        const clock = new THREE.Clock();
+        function animate3D() {
+          requestAnimationFrame(animate3D);
+          const t = clock.getElapsedTime();
+
+          if (!isDragging && autoRotate3D && currentFocus === 0) {
+            targetRotation.y += 0.0042;
+          }
+
+          mainGroup.rotation.y += (targetRotation.y - mainGroup.rotation.y) * 0.08;
+          mainGroup.rotation.x += (targetRotation.x - mainGroup.rotation.x) * 0.08;
+
+          // Aura cincin cahaya berputar di sekitar medali aktif
+          if (auraRingMesh) {
+            auraRingMesh.visible = currentFocus > 0;
+            if (currentFocus > 0) {
+              auraRingMesh.rotation.z = t * 1.8;
+              auraRingMesh.rotation.x = Math.sin(t * 2) * 0.25;
+              const pulse = 1 + Math.sin(t * 4) * 0.06;
+              auraRingMesh.scale.setScalar(pulse);
+            }
+          }
+
+          medalMeshes.forEach((m) => {
+            const d = m.userData;
+            const isSelected = currentFocus === d.silaIndex;
+
+            if (isSelected) {
+              m.position.lerp(new THREE.Vector3(0, 0.15, 1.6), 0.12);
+              const targetS = 1.35 + Math.sin(t * 3.8) * 0.04;
+              m.scale.lerp(new THREE.Vector3(targetS, targetS, targetS), 0.12);
+              m.rotation.y = Math.sin(t * 2.2) * 0.3 - mainGroup.rotation.y;
+            } else {
+              const floatY = d.basePos.y + Math.sin(t * 2.1 + d.phase) * 0.08;
+              m.position.lerp(new THREE.Vector3(d.basePos.x, floatY, d.basePos.z), 0.1);
+              const s = currentFocus === 0 ? d.baseScale : d.baseScale * 0.72;
+              m.scale.lerp(new THREE.Vector3(s, s, s), 0.1);
+              m.rotation.y += (0 - m.rotation.y) * 0.1;
+            }
+          });
+
+          if (dustField) {
+            dustField.rotation.y = t * 0.04 + mouseVec.x * 0.15;
+            dustField.rotation.x = mouseVec.y * 0.1;
+          }
+
+          renderer.render(scene, camera);
+        }
+        animate3D();
+      } catch (err) {
+        canvas.classList.add('hidden');
+        document.getElementById('webglFallback').classList.remove('hidden');
+      }
+    }
+
+    function focus3DSila(silaNum, autoSpeak = true) {
+      currentFocus = silaNum;
+      playTone('click');
+
+      const badgeEmoji = document.getElementById('stageEmoji');
+      const badgeTitle = document.getElementById('stageTitle');
+      const badgeSub = document.getElementById('stageSub');
+
+      document.querySelectorAll('.focus-3d-btn').forEach(btn => {
+        const f = Number(btn.dataset.focus);
+        if (f === silaNum) {
+          btn.classList.remove('bg-[#FFFDF9]', 'text-[#3E2C23]');
+          btn.classList.add('bg-[#D93829]', 'text-[#FFFDF9]');
+        } else {
+          btn.classList.add('bg-[#FFFDF9]', 'text-[#3E2C23]');
+          btn.classList.remove('bg-[#D93829]', 'text-[#FFFDF9]');
+        }
+      });
+
+      if (silaNum === 0) {
+        badgeEmoji.textContent = '🛡️';
+        badgeTitle.textContent = 'Perisai Garuda 3D';
+        badgeSub.textContent = 'Geser untuk memutar atau klik medali sila!';
+      } else {
+        const s = SILA_DATA[silaNum - 1];
+        badgeEmoji.textContent = s.emoji;
+        badgeTitle.textContent = `Sila ke-${s.n}: ${s.lambang}`;
+        badgeSub.textContent = s.title;
+        targetRotation.y = 0;
+        targetRotation.x = 0.06;
+        if (autoSpeak) {
+          speakText(`Sila ke-${s.n}. ${s.title}. Lambangnya adalah ${s.lambang}.`);
+        }
+      }
+    }
+
+    // Fitur Tur Otomatis 3D Sila 1 - 5
+    const tourBtn = document.getElementById('startTour3DBtn');
+    function stopTour3D() {
+      isTourRunning = false;
+      clearTimeout(tourTimeout);
+      tourBtn.innerHTML = '<span>🎬</span> Tur Otomatis 3D';
+    }
+
+    function runNextTourStep() {
+      if (!isTourRunning) return;
+      tourStep++;
+      if (tourStep > 5) {
+        stopTour3D();
+        focus3DSila(0, false);
+        speakText('Tur Perisai Garuda Pancasila selesai!');
+        return;
+      }
+      focus3DSila(tourStep, false);
+      const s = SILA_DATA[tourStep - 1];
+      speakText(`Sila ke-${s.n}. ${s.title}. Lambangnya ${s.lambang}.`, () => {
+        if (isTourRunning) {
+          tourTimeout = setTimeout(runNextTourStep, 600);
+        }
+      });
+    }
+
+    tourBtn.addEventListener('click', () => {
+      if (isTourRunning) {
+        stopTour3D();
+        focus3DSila(0, false);
+      } else {
+        isTourRunning = true;
+        tourStep = 0;
+        tourBtn.innerHTML = '<span>⏹️</span> Hentikan Tur';
+        runNextTourStep();
+      }
+    });
+
+    document.querySelectorAll('.focus-3d-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        stopTour3D();
+        focus3DSila(Number(btn.dataset.focus));
+      });
+    });
+
+    document.getElementById('stageSpeakBtn').addEventListener('click', () => {
+      playTone('click');
+      if (currentFocus === 0) {
+        speakText('Perisai Garuda Pancasila. Di dalamnya terdapat lima lambang sila: Bintang Emas, Rantai Emas, Pohon Beringin, Kepala Banteng, serta Padi dan Kapas.');
+      } else {
+        const s = SILA_DATA[currentFocus - 1];
+        speakText(`Sila ke-${s.n}. ${s.title}. Lambangnya ${s.lambang}. ${s.makna}`);
+      }
+    });
+
+    document.getElementById('toggleAutoRotateBtn').addEventListener('click', (e) => {
+      autoRotate3D = !autoRotate3D;
+      playTone('click');
+      e.currentTarget.textContent = autoRotate3D ? '⏸️ Jeda' : '▶️ Putar';
+    });
+
+    document.getElementById('reset3DBtn').addEventListener('click', () => {
+      stopTour3D();
+      targetRotation = { x: 0.08, y: 0 };
+      focus3DSila(0);
+    });
+
+    /* ==========================================================================
+       6. SISTEM MISI HARIAN & RUNTUTAN BELAJAR
+       ========================================================================== */
+    function renderDailyMissions() {
+      const missions = [
+        {
+          id: 'm1',
+          icon: '🃏',
+          title: 'Buka 3 Kartu Flashcard Sila',
+          current: Math.min(3, appState.dailyCardsFlipped || 0),
+          target: 3
+        },
+        {
+          id: 'm2',
+          icon: '🤔',
+          title: 'Selesaikan 2 Studi Kasus Sikap',
+          current: Math.min(2, appState.dailyCasesDone || 0),
+          target: 2
+        },
+        {
+          id: 'm3',
+          icon: '🎯',
+          title: 'Mainkan 1 Ronde Hak & Kewajiban',
+          current: Math.min(1, appState.dailyGamesPlayed || 0),
+          target: 1
+        }
+      ];
+
+      const grid = document.getElementById('dailyMissionsGrid');
+      grid.innerHTML = missions.map(m => {
+        const done = m.current >= m.target;
+        return `
+          <div class="p-3.5 rounded-xl border-2 border-[#3E2C23] flex items-center justify-between gap-3 ${
+            done ? 'bg-[#DDF3E6] text-[#15492D]' : 'bg-[#FAF4E8] text-[#3E2C23]'
+          }">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">${done ? '✅' : m.icon}</span>
+              <span class="text-xs sm:text-sm font-extrabold leading-snug">${m.title}</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-[#FFFDF9] text-[#3E2C23] border border-[#3E2C23] text-xs font-fredoka font-bold shrink-0">
+              ${m.current}/${m.target}
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      const completedCount = missions.filter(m => m.current >= m.target).length;
+      const claimBtn = document.getElementById('claimDailyBonusBtn');
+      const claimText = document.getElementById('claimDailyText');
+
+      if (appState.dailyBonusClaimed) {
+        claimBtn.disabled = true;
+        claimText.textContent = 'Bonus Harian Diklaim! ⭐';
+      } else if (completedCount >= 3) {
+        claimBtn.disabled = false;
+        claimText.textContent = 'Klaim +5 Bintang Bonus!';
+      } else {
+        claimBtn.disabled = true;
+        claimText.textContent = `Selesaikan Misi (${completedCount}/3)`;
+      }
+    }
+
+    document.getElementById('claimDailyBonusBtn').addEventListener('click', (e) => {
+      if (appState.dailyBonusClaimed) return;
+      appState.dailyBonusClaimed = true;
+      playTone('win');
+      launchConfetti(60);
+      addStars(5, e.currentTarget);
+    });
+
+    /* ==========================================================================
+       7. FLASHCARD 3D FLIP & TILT: LIMA SILA PANCASILA
+       ========================================================================== */
+    const silaGrid = document.getElementById('silaGrid');
+    let allFlipped = false;
+
+    SILA_DATA.forEach((s) => {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'perspective-box';
+
+      const card = document.createElement('div');
+      card.className = 'flashcard-3d';
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-label', `Flashcard Sila ke-${s.n}: ${s.title}. Ketuk untuk membalik.`);
+
+      card.innerHTML = `
+        <div class="flashcard-face flashcard-front">
+          <div>
+            <div class="binder-holes"><span></span><span></span><span></span></div>
+            <div class="flex items-center justify-between gap-2 mt-1">
+              <span class="px-3 py-1 rounded-lg text-xs font-extrabold border-2 border-[#3E2C23] ${s.badgeBg}">
+                Sila ke-${s.n}
+              </span>
+              <button type="button" class="speak-sila-btn px-2.5 py-1 rounded-lg bg-[#F4A226] hover:brightness-105 text-[#2E1F16] text-xs font-extrabold border-2 border-[#3E2C23] transition active:translate-y-0.5">
+                🔊 Dengarkan
+              </button>
+            </div>
+          </div>
+
+          <div class="my-auto text-center py-2">
+            <div class="w-20 h-20 mx-auto rounded-2xl flex items-center justify-center text-5xl border-2 border-[#3E2C23] mb-3" style="background-color: var(--card-warm);">
+              ${s.emoji}
+            </div>
+            <h3 class="font-fredoka text-lg sm:text-xl font-bold leading-snug line-clamp-3">
+              ${s.title}
+            </h3>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t-2 border-dashed border-[#3E2C23]/30 text-xs font-extrabold ink-muted">
+            <span>Lambang: <strong>${s.lambang}</strong></span>
+            <span class="text-[#D93829]">🔄 Ketuk balik</span>
+          </div>
+        </div>
+
+        <div class="flashcard-face flashcard-back" style="background-color: ${s.backBg};">
+          <div class="flex items-center justify-between border-b-2 border-[#FFFDF9]/30 pb-2">
+            <span class="font-fredoka font-bold text-sm sm:text-base flex items-center gap-1.5">
+              <span>${s.emoji}</span> ${s.lambang}
+            </span>
+            <button type="button" class="speak-detail-btn bg-[#FFFDF9] text-[#3E2C23] border-2 border-[#3E2C23] px-2.5 py-0.5 rounded-lg text-xs font-extrabold transition">
+              🔊 Dengarkan
+            </button>
+          </div>
+
+          <div class="space-y-2 my-auto text-left">
+            <div class="bg-[#FFFDF9] text-[#3E2C23] border-2 border-[#3E2C23] rounded-xl p-2.5">
+              <div class="text-[10px] uppercase tracking-wider font-extrabold text-[#9E2216] mb-0.5">Arti Lambang</div>
+              <p class="text-xs font-bold leading-snug">${s.makna}</p>
+            </div>
+            <div class="bg-[#FAF4E8] text-[#3E2C23] border-2 border-[#3E2C23] rounded-xl p-2.5">
+              <div class="text-[10px] uppercase tracking-wider font-extrabold text-[#1C613C] mb-0.5">Contoh di Sekolah & Rumah</div>
+              <p class="text-xs font-bold leading-snug">${s.contoh}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1 text-xs font-extrabold">
+            <button type="button" class="view-3d-mini bg-[#F4A226] text-[#2E1F16] border-2 border-[#3E2C23] px-3 py-1 rounded-lg transition">
+              🛡️ Lihat di 3D
+            </button>
+            <span>🔄 Ketuk tutup</span>
+          </div>
+        </div>
+      `;
+
+      wrapper.addEventListener('pointermove', (e) => {
+        if (card.classList.contains('is-flipped') || e.pointerType === 'touch') return;
+        const rect = wrapper.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `rotateY(${x * 12}deg) rotateX(${-y * 12}deg)`;
+      });
+
+      wrapper.addEventListener('pointerleave', () => {
+        if (!card.classList.contains('is-flipped')) {
+          card.style.transform = '';
+        }
+      });
+
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('.speak-sila-btn')) {
+          e.stopPropagation();
+          playTone('click');
+          speakText(`Sila ke-${s.n}. ${s.title}. Lambangnya adalah ${s.lambang}.`);
+          return;
+        }
+        if (e.target.closest('.speak-detail-btn')) {
+          e.stopPropagation();
+          playTone('click');
+          speakText(`Arti lambang ${s.lambang}: ${s.makna}. Contoh sikap sehari-hari: ${s.contoh}`);
+          return;
+        }
+        if (e.target.closest('.view-3d-mini')) {
+          e.stopPropagation();
+          stopTour3D();
+          focus3DSila(s.n);
+          document.getElementById('panggung3d').scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+
+        card.style.transform = '';
+        const isNowFlipped = card.classList.toggle('is-flipped');
+        playTone('flip');
+
+        if (isNowFlipped) {
+          appState.dailyCardsFlipped = (appState.dailyCardsFlipped || 0) + 1;
+          if (!appState.flippedSilas.includes(s.n)) {
+            appState.flippedSilas.push(s.n);
+            addStars(1, card);
+          } else {
+            saveProgress();
+          }
+        }
+      });
+
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          card.click();
+        }
+      });
+
+      wrapper.appendChild(card);
+      silaGrid.appendChild(wrapper);
+    });
+
+    document.getElementById('flipAllBtn').addEventListener('click', (e) => {
+      allFlipped = !allFlipped;
+      playTone('flip');
+      document.querySelectorAll('.flashcard-3d').forEach((c, idx) => {
+        c.style.transform = '';
+        c.classList.toggle('is-flipped', allFlipped);
+        if (allFlipped) {
+          appState.dailyCardsFlipped = (appState.dailyCardsFlipped || 0) + 1;
+          if (!appState.flippedSilas.includes(idx + 1)) {
+            appState.flippedSilas.push(idx + 1);
+          }
+        }
+      });
+      saveProgress();
+    });
+
+    /* ==========================================================================
+       8. BAB BARU: 🧩 SUSUN KALIMAT BUNYI PANCASILA (TAP-TO-ORDER PUZZLE)
+       ========================================================================== */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    let activePuzzleSila = 1;
+    let puzzleBankWords = [];
+    let puzzleChosenIndices = [];
+    let puzzleTimerOn = false;
+    let puzzleSeconds = 0;
+    let puzzleTimerInterval = null;
+
+    function formatTimeSec(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function resetPuzzleTimer() {
+      clearInterval(puzzleTimerInterval);
+      puzzleSeconds = 0;
+      const disp = document.getElementById('puzzleTimerDisplay');
+      disp.textContent = '00:00';
+      if (puzzleTimerOn) {
+        disp.classList.remove('hidden');
+        puzzleTimerInterval = setInterval(() => {
+          puzzleSeconds++;
+          disp.textContent = formatTimeSec(puzzleSeconds);
+        }, 1000);
+      } else {
+        disp.classList.add('hidden');
+      }
+    }
+
+    function initPuzzleForSila(silaNum) {
+      activePuzzleSila = silaNum;
+      const silaObj = SILA_DATA[silaNum - 1];
+      let shuffled = shuffleArray(silaObj.words);
+      if (shuffled.join(' ') === silaObj.words.join(' ') && shuffled.length > 1) {
+        shuffled.reverse();
+      }
+      puzzleBankWords = shuffled;
+      puzzleChosenIndices = [];
+
+      document.getElementById('puzzleSilaEmoji').textContent = silaObj.emoji;
+      document.getElementById('puzzleSilaHeading').textContent = `Susun Bunyi Sila ke-${silaObj.n} (${silaObj.lambang})`;
+      document.getElementById('puzzleFeedback').classList.add('hidden');
+
+      resetPuzzleTimer();
+      renderPuzzleUI();
+    }
+
+    function renderPuzzleUI() {
+      // Render Tab Sila 1 - 5
+      const tabsEl = document.getElementById('puzzleSilaTabs');
+      tabsEl.innerHTML = SILA_DATA.map(s => {
+        const isActive = s.n === activePuzzleSila;
+        const isDone = appState.solvedPuzzles.includes(s.n);
+        return `
+          <button type="button" data-psila="${s.n}" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 border-[#3E2C23] transition ${
+            isActive
+              ? 'bg-[#D93829] text-[#FFFDF9] border-b-4'
+              : isDone
+                ? 'bg-[#DDF3E6] text-[#15492D]'
+                : 'bg-[#FFFDF9] text-[#3E2C23]'
+          }">
+            ${isDone ? '✅' : s.emoji} Sila ${s.n}
+          </button>
+        `;
+      }).join('');
+
+      tabsEl.querySelectorAll('[data-psila]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playTone('click');
+          initPuzzleForSila(Number(btn.dataset.psila));
+        });
+      });
+
+      // Render Rak Jawaban
+      const slotEl = document.getElementById('puzzleAnswerSlot');
+      if (puzzleChosenIndices.length === 0) {
+        slotEl.innerHTML = '<span class="text-sm font-bold ink-muted italic">Ketuk balok kata di bawah untuk mulai menyusun bunyi sila...</span>';
+      } else {
+        slotEl.innerHTML = puzzleChosenIndices.map((bankIdx, posIdx) => `
+          <button type="button" data-remove-pos="${posIdx}" class="word-tile bg-[#F4A226] text-[#2E1F16]">
+            <span>${puzzleBankWords[bankIdx]}</span>
+            <span class="text-xs opacity-70">✕</span>
+          </button>
+        `).join('');
+
+        slotEl.querySelectorAll('[data-remove-pos]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            playTone('click');
+            const pos = Number(btn.dataset.removePos);
+            puzzleChosenIndices.splice(pos, 1);
+            document.getElementById('puzzleFeedback').classList.add('hidden');
+            renderPuzzleUI();
+          });
+        });
+      }
+
+      // Render Bank Kata
+      const bankEl = document.getElementById('puzzleWordBank');
+      bankEl.innerHTML = puzzleBankWords.map((word, idx) => {
+        const used = puzzleChosenIndices.includes(idx);
+        return `
+          <button type="button" data-bank-idx="${idx}" ${used ? 'disabled' : ''} class="word-tile bg-[#FFFDF9] text-[#3E2C23] ${used ? 'is-used' : ''}">
+            ${word}
+          </button>
+        `;
+      }).join('');
+
+      bankEl.querySelectorAll('[data-bank-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const bIdx = Number(btn.dataset.bankIdx);
+          if (puzzleChosenIndices.includes(bIdx)) return;
+          playTone('click');
+          puzzleChosenIndices.push(bIdx);
+          renderPuzzleUI();
+          checkPuzzleCompletion();
+        });
+      });
+    }
+
+    function checkPuzzleCompletion() {
+      const silaObj = SILA_DATA[activePuzzleSila - 1];
+      if (puzzleChosenIndices.length < silaObj.words.length) return;
+
+      const userSentence = puzzleChosenIndices.map(i => puzzleBankWords[i]).join(' ');
+      const targetSentence = silaObj.words.join(' ');
+      const fbEl = document.getElementById('puzzleFeedback');
+
+      if (userSentence === targetSentence) {
+        clearInterval(puzzleTimerInterval);
+        playTone('correct');
+        launchConfetti(45);
+        const timeNote = puzzleTimerOn ? ` dalam waktu ${formatTimeSec(puzzleSeconds)}` : '';
+        fbEl.className = 'rounded-xl p-4 font-bold text-sm sm:text-base bg-[#DDF3E6] border-2 border-[#3E2C23] text-[#15492D]';
+        fbEl.innerHTML = `🎉 <b>Benar Sekali!</b> Bunyi Sila ke-${silaObj.n} berhasil tersusun${timeNote}: <i>“${targetSentence}”</i>`;
+        fbEl.classList.remove('hidden');
+        speakText(`Benar! Sila ke-${silaObj.n}. ${targetSentence}`);
+
+        if (!appState.solvedPuzzles.includes(silaObj.n)) {
+          appState.solvedPuzzles.push(silaObj.n);
+          addStars(2, document.getElementById('puzzleAnswerSlot'));
+        }
+        renderPuzzleUI();
+      } else {
+        playTone('wrong');
+        document.getElementById('puzzleAnswerSlot').classList.add('animate-shake');
+        setTimeout(() => document.getElementById('puzzleAnswerSlot').classList.remove('animate-shake'), 420);
+        fbEl.className = 'rounded-xl p-4 font-bold text-sm sm:text-base bg-[#FBE0DD] border-2 border-[#3E2C23] text-[#7A180F]';
+        fbEl.innerHTML = `🤔 <b>Urutannya belum tepat.</b> Ketuk kata yang salah di rak atas untuk melepasnya, atau tekan <b>💡 Petunjuk</b>!`;
+        fbEl.classList.remove('hidden');
+      }
+    }
+
+    document.getElementById('puzzleHintBtn').addEventListener('click', () => {
+      const silaObj = SILA_DATA[activePuzzleSila - 1];
+      // Cari posisi pertama yang belum tepat
+      let validPrefixLen = 0;
+      while (
+        validPrefixLen < puzzleChosenIndices.length &&
+        puzzleBankWords[puzzleChosenIndices[validPrefixLen]] === silaObj.words[validPrefixLen]
+      ) {
+        validPrefixLen++;
+      }
+      // Pangkas kata yang salah setelah prefix benar
+      puzzleChosenIndices = puzzleChosenIndices.slice(0, validPrefixLen);
+
+      if (validPrefixLen < silaObj.words.length) {
+        const neededWord = silaObj.words[validPrefixLen];
+        const foundBankIdx = puzzleBankWords.findIndex((w, i) => w === neededWord && !puzzleChosenIndices.includes(i));
+        if (foundBankIdx !== -1) {
+          playTone('flip');
+          puzzleChosenIndices.push(foundBankIdx);
+          renderPuzzleUI();
+          checkPuzzleCompletion();
+        }
+      }
+    });
+
+    document.getElementById('puzzleResetBtn').addEventListener('click', () => {
+      playTone('click');
+      initPuzzleForSila(activePuzzleSila);
+    });
+
+    document.getElementById('puzzleTimerToggle').addEventListener('click', (e) => {
+      puzzleTimerOn = !puzzleTimerOn;
+      playTone('click');
+      e.currentTarget.textContent = puzzleTimerOn ? '⏱️ Timer: Aktif' : '⏱️ Timer: Mati';
+      resetPuzzleTimer();
+    });
+
+    /* ==========================================================================
+       9. EKSPLORASI BHINNEKA TUNGGAL IKA & PETA INTERAKTIF NUSANTARA SVG
+       ========================================================================== */
+    let activeRegionIdx = 0;
+
+    function selectRegion(idx, originEl = null) {
+      activeRegionIdx = idx;
+      playTone('click');
+      if (!appState.exploredRegions.includes(activeRegionIdx)) {
+        appState.exploredRegions.push(activeRegionIdx);
+        addStars(1, originEl);
+      }
+      renderRegionExplorer();
+    }
+
+    function renderRegionExplorer() {
+      const tabsEl = document.getElementById('regionTabs');
+      const contentEl = document.getElementById('regionContent');
+
+      // Sinkronkan highlight di Peta SVG Nusantara
+      document.querySelectorAll('#nusantaraSvgMap .island-group').forEach(grp => {
+        const regIdx = Number(grp.dataset.mapReg);
+        grp.classList.toggle('is-selected', regIdx === activeRegionIdx);
+      });
+
+      tabsEl.innerHTML = BHINNEKA_REGIONS.map((reg, idx) => {
+        const active = idx === activeRegionIdx;
+        return `
+          <button type="button" data-reg="${idx}" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 border-[#3E2C23] border-b-4 transition active:translate-y-0.5 ${
+            active
+              ? 'bg-[#D93829] text-[#FFFDF9]'
+              : 'bg-[#FFFDF9] text-[#3E2C23] hover:bg-[#F6EEDD]'
+          }">
+            ${reg.icon} ${reg.name}
+          </button>
+        `;
+      }).join('');
+
+      tabsEl.querySelectorAll('[data-reg]').forEach(btn => {
+        btn.addEventListener('click', () => selectRegion(Number(btn.dataset.reg), btn));
+      });
+
+      const r = BHINNEKA_REGIONS[activeRegionIdx];
+      contentEl.innerHTML = `
+        <div class="md:col-span-4 craft-subcard p-6 text-center space-y-2.5">
+          <div class="text-6xl animate-bob">${r.icon}</div>
+          <div class="inline-block bg-[#F4A226] text-[#2E1F16] border-2 border-[#3E2C23] text-xs font-extrabold px-3 py-0.5 rounded-lg">
+            Wilayah Nusantara
+          </div>
+          <h3 class="font-fredoka text-2xl font-bold">${r.name}</h3>
+          <button type="button" id="speakRegionBtn" class="btn-block btn-turmeric text-xs py-1.5 px-3.5">
+            🔊 Dengarkan Cerita
+          </button>
+        </div>
+
+        <div class="md:col-span-8 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-xl bg-[#FFFDF9] text-[#3E2C23] border-2 border-[#3E2C23] border-b-4">
+              <div class="text-[11px] font-extrabold uppercase text-[#9E2216]">👥 Suku Bangsa</div>
+              <div class="font-bold text-sm mt-1">${r.suku}</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#FFFDF9] text-[#3E2C23] border-2 border-[#3E2C23] border-b-4">
+              <div class="text-[11px] font-extrabold uppercase text-[#1C613C]">🏠 Rumah Adat</div>
+              <div class="font-bold text-sm mt-1">${r.rumah}</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#FFFDF9] text-[#3E2C23] border-2 border-[#3E2C23] border-b-4">
+              <div class="text-[11px] font-extrabold uppercase text-[#174B82]">🎶 Budaya Khas</div>
+              <div class="font-bold text-sm mt-1">${r.budaya}</div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-[#F4A226]/25 border-2 border-[#3E2C23] flex items-start gap-3">
+            <span class="text-2xl">🤝</span>
+            <div>
+              <div class="text-xs font-extrabold uppercase">Pesan Persatuan Bhinneka Tunggal Ika</div>
+              <p class="font-bold text-sm sm:text-base mt-0.5">${r.pesan}</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('speakRegionBtn').addEventListener('click', () => {
+        playTone('click');
+        speakText(`Wilayah ${r.name}. Suku bangsa antara lain ${r.suku}. Rumah adatnya ${r.rumah}. Budaya khasnya ${r.budaya}. ${r.pesan}`);
+      });
+    }
+
+    // Event klik langsung pada pulau di Peta SVG Nusantara
+    document.querySelectorAll('#nusantaraSvgMap .island-group').forEach(grp => {
+      grp.addEventListener('click', () => {
+        selectRegion(Number(grp.dataset.mapReg), grp);
+      });
+    });
+
+    /* ==========================================================================
+       10. STUDI KASUS MINI: "APA SIKAPMU?"
+       ========================================================================== */
+    let currentCaseIdx = 0;
+
+    function renderCaseStudy() {
+      const box = document.getElementById('caseBox');
+      const cs = CASE_STUDIES[currentCaseIdx];
+
+      box.innerHTML = `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-dashed border-[#3E2C23]/30">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-lg bg-[#246EB9] text-[#FFFDF9] border-2 border-[#3E2C23] font-extrabold text-xs">
+                Cerita ${currentCaseIdx + 1} dari ${CASE_STUDIES.length}
+              </span>
+              <span class="px-3 py-1 rounded-lg bg-[#F4A226] text-[#2E1F16] border-2 border-[#3E2C23] font-extrabold text-xs">
+                Terkait ${cs.sila}
+              </span>
+            </div>
+            <button type="button" id="speakCaseBtn" class="px-3.5 py-1.5 rounded-xl bg-[#F4A226] hover:brightness-105 text-[#2E1F16] text-xs font-extrabold border-2 border-[#3E2C23] border-b-4 transition active:translate-y-0.5">
+              🔊 Dengarkan Cerita
+            </button>
+          </div>
+
+          <div class="craft-subcard p-5 flex flex-col sm:flex-row items-center sm:items-start gap-4">
+            <div class="text-5xl bg-[#FFFDF9] w-16 h-16 rounded-2xl flex items-center justify-center border-2 border-[#3E2C23] shrink-0">
+              ${cs.icon}
+            </div>
+            <div class="text-center sm:text-left">
+              <h3 class="font-fredoka text-xl font-bold">${cs.title}</h3>
+              <p class="font-bold text-sm sm:text-base mt-1 leading-relaxed">${cs.scene}</p>
+            </div>
+          </div>
+
+          <div class="space-y-2.5" id="caseOptions">
+            <div class="text-xs font-extrabold uppercase tracking-wider ink-muted">Pilih tindakan terbaikmu:</div>
+            ${cs.options.map((opt, idx) => `
+              <button type="button" class="choice-tile" data-copt="${idx}">
+                <span class="w-8 h-8 rounded-lg bg-[#F4A226] text-[#2E1F16] font-fredoka font-bold flex items-center justify-center shrink-0 border-2 border-[#3E2C23]">
+                  ${idx + 1}
+                </span>
+                <span>${opt.text}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div id="caseFeedback" class="hidden rounded-xl p-4 font-bold text-sm sm:text-base border-2 border-[#3E2C23]"></div>
+
+          <div class="flex items-center justify-between pt-2">
+            <button type="button" id="prevCaseBtn" class="btn-block btn-paper text-xs sm:text-sm py-2 px-4">
+              ⬅️ Sebelumnya
+            </button>
+            <button type="button" id="nextCaseBtn" class="btn-block btn-sea text-xs sm:text-sm py-2 px-4">
+              Cerita Berikutnya ➡️
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('speakCaseBtn').addEventListener('click', () => {
+        playTone('click');
+        speakText(`${cs.title}. ${cs.scene} Menurutmu, apa sikap yang paling baik?`);
+      });
+
+      const optBtns = box.querySelectorAll('[data-copt]');
+      const fbEl = document.getElementById('caseFeedback');
+
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chosen = cs.options[Number(btn.dataset.copt)];
+          optBtns.forEach((b, i) => {
+            if (cs.options[i].ok) b.classList.add('correct');
+          });
+
+          if (chosen.ok) {
+            playTone('correct');
+            launchConfetti(30);
+            fbEl.className = 'rounded-xl p-4 font-bold text-sm sm:text-base bg-[#DDF3E6] border-2 border-[#3E2C23] text-[#15492D]';
+            fbEl.innerHTML = `✅ <b>Sikap Terpuji!</b> ${chosen.feedback}`;
+            appState.dailyCasesDone = (appState.dailyCasesDone || 0) + 1;
+            if (!appState.completedCases.includes(currentCaseIdx)) {
+              appState.completedCases.push(currentCaseIdx);
+              addStars(2, btn);
+            } else {
+              saveProgress();
+            }
+          } else {
+            btn.classList.add('wrong');
+            playTone('wrong');
+            fbEl.className = 'rounded-xl p-4 font-bold text-sm sm:text-base bg-[#FBE0DD] border-2 border-[#3E2C23] text-[#7A180F]';
+            fbEl.innerHTML = `❌ <b>Mari renungkan kembali:</b> ${chosen.feedback}`;
+          }
+          fbEl.classList.remove('hidden');
+          speakText(chosen.feedback);
+        });
+      });
+
+      document.getElementById('prevCaseBtn').addEventListener('click', () => {
+        playTone('click');
+        currentCaseIdx = (currentCaseIdx - 1 + CASE_STUDIES.length) % CASE_STUDIES.length;
+        renderCaseStudy();
+      });
+
+      document.getElementById('nextCaseBtn').addEventListener('click', () => {
+        playTone('click');
+        currentCaseIdx = (currentCaseIdx + 1) % CASE_STUDIES.length;
+        renderCaseStudy();
+      });
+    }
+
+    /* ==========================================================================
+       11. MINI-GAME: HAK ATAU KEWAJIBAN? (3 TINGKAT KESULITAN)
+       ========================================================================== */
+    let gLevel = 'mudah';
+    let gQuestions = [];
+    let gIndex = 0;
+    let gScore = 0;
+    let gLives = 3;
+    let gStreak = 0;
+    let gLocked = false;
+
+    const gCard = document.getElementById('gCard');
+    const gIcon = document.getElementById('gIcon');
+    const gStmt = document.getElementById('gStmt');
+    const gFb = document.getElementById('gFb');
+    const gBtns = document.getElementById('gBtns');
+    const gLivesEl = document.getElementById('gLives');
+    const gProgressEl = document.getElementById('gProgress');
+    const gScoreEl = document.getElementById('gScore');
+    const gStreakBadge = document.getElementById('gStreakBadge');
+    const gStreakEl = document.getElementById('gStreak');
+    const gLevelTag = document.getElementById('gLevelTag');
+
+    document.querySelectorAll('.game-lvl-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        gLevel = btn.dataset.level;
+        playTone('click');
+        document.querySelectorAll('.game-lvl-btn').forEach(b => {
+          b.classList.remove('bg-[#2B8A57]', 'text-[#FFFDF9]', 'border-2', 'border-[#3E2C23]');
+        });
+        btn.classList.add('bg-[#2B8A57]', 'text-[#FFFDF9]', 'border-2', 'border-[#3E2C23]');
+        startHakKewajibanGame();
+      });
+    });
+
+    document.getElementById('gSpeakBtn').addEventListener('click', () => {
+      playTone('click');
+      if (gQuestions[gIndex]) {
+        speakText(`${gQuestions[gIndex].text}. Apakah ini termasuk hak atau kewajiban?`);
+      }
+    });
+
+    function startHakKewajibanGame() {
+      gQuestions = shuffleArray(GAME_BY_LEVEL[gLevel]);
+      gIndex = 0;
+      gScore = 0;
+      gLives = 3;
+      gStreak = 0;
+      gLocked = false;
+
+      const levelLabels = {
+        mudah: '🌱 Level Mudah (Kls 1-2)',
+        sedang: '🌿 Level Sedang (Kls 3-4)',
+        tantangan: '🌳 Level Tantangan (Kls 5-6)'
+      };
+      gLevelTag.textContent = levelLabels[gLevel];
+
+      gBtns.innerHTML = `
+        <button class="btn-block btn-pandan text-lg sm:text-xl px-7 py-3.5 min-w-[175px]" data-ans="hak">
+          <span>🎁</span> Hak Anak
+        </button>
+        <button class="btn-block btn-red text-lg sm:text-xl px-7 py-3.5 min-w-[175px]" data-ans="kewajiban">
+          <span>💪</span> Kewajiban
+        </button>
+      `;
+
+      gBtns.querySelectorAll('[data-ans]').forEach(btn => {
+        btn.addEventListener('click', () => handleGameAnswer(btn.dataset.ans, btn));
+      });
+
+      renderGameTurn();
+    }
+
+    function renderGameTurn() {
+      gLocked = false;
+      gFb.textContent = '';
+      gCard.classList.remove('animate-shake', 'animate-pop');
+      gCard.style.backgroundColor = '';
+
+      gLivesEl.textContent = '❤️'.repeat(gLives) + '🤍'.repeat(Math.max(0, 3 - gLives));
+      gScoreEl.textContent = `Skor: ${gScore}`;
+
+      if (gStreak >= 2) {
+        gStreakBadge.classList.remove('hidden');
+        gStreakEl.textContent = gStreak;
+      } else {
+        gStreakBadge.classList.add('hidden');
+      }
+
+      if (gLives <= 0 || gIndex >= gQuestions.length) {
+        appState.dailyGamesPlayed = (appState.dailyGamesPlayed || 0) + 1;
+        if (gScore > appState.bestGameScore) {
+          appState.bestGameScore = gScore;
+        }
+        saveProgress();
+
+        const isWin = gLives > 0 && gScore >= 6;
+        gProgressEl.textContent = 'Selesai!';
+        gIcon.textContent = isWin ? '🏆' : '🌟';
+        gStmt.textContent = gLives <= 0
+          ? `Kesempatan habis! Skormu ${gScore} dari ${gQuestions.length}. Ayo coba lagi!`
+          : `Hebat! Kamu menjawab ${gScore} dari ${gQuestions.length} kartu dengan tepat!`;
+
+        if (isWin) {
+          playTone('win');
+          launchConfetti(75);
+          addStars(3, gCard);
+        }
+
+        gBtns.innerHTML = `
+          <button id="gRestartBtn" class="btn-block btn-sea text-lg px-8 py-3.5">
+            <span>🔄</span> Main Lagi
+          </button>
+        `;
+        document.getElementById('gRestartBtn').addEventListener('click', () => {
+          playTone('click');
+          startHakKewajibanGame();
+        });
+        return;
+      }
+
+      const item = gQuestions[gIndex];
+      gProgressEl.textContent = `Soal ${gIndex + 1}/${gQuestions.length}`;
+      gIcon.textContent = item.icon;
+      gStmt.textContent = `“${item.text}”`;
+    }
+
+    function handleGameAnswer(chosen, btnEl) {
+      if (gLocked) return;
+      gLocked = true;
+
+      const current = gQuestions[gIndex];
+      const isCorrect = chosen === current.ans;
+      const labelBenar = current.ans === 'hak' ? 'Hak Anak 🎁' : 'Kewajiban 💪';
+
+      if (isCorrect) {
+        gScore++;
+        gStreak++;
+        if (gScore > appState.bestGameScore) appState.bestGameScore = gScore;
+        addStars(1, btnEl);
+        playTone('correct');
+        launchConfetti(28);
+        gCard.classList.add('animate-pop');
+        gFb.className = 'min-h-[2.25rem] mt-4 text-center font-extrabold text-base sm:text-lg text-[#2B8A57]';
+        gFb.textContent = `✅ Tepat sekali! Itu adalah ${labelBenar}`;
+      } else {
+        gLives--;
+        gStreak = 0;
+        playTone('wrong');
+        gCard.classList.add('animate-shake');
+        gFb.className = 'min-h-[2.25rem] mt-4 text-center font-extrabold text-base sm:text-lg text-[#D93829]';
+        gFb.textContent = `❌ Kurang tepat! Yang benar adalah ${labelBenar}`;
+      }
+
+      gIndex++;
+      setTimeout(renderGameTurn, 1450);
+    }
+
+    /* ==========================================================================
+       12. KUIS JAGOAN PANCASILA (3 LEVEL + MODE TANTANGAN WAKTU 20 DETIK)
+       ========================================================================== */
+    let qLevel = 'mudah';
+    let qQuestions = [];
+    let qIndex = 0;
+    let qScore = 0;
+    let qSpeedMode = false;
+    let qTimeLeft = 20;
+    let qTimerInterval = null;
+    let qAnsweredCurrent = false;
+
+    const qBox = document.getElementById('qBox');
+    const qBar = document.getElementById('qBar');
+    const qStepText = document.getElementById('qStepText');
+    const qScoreText = document.getElementById('qScoreText');
+    const qTimerBadge = document.getElementById('qTimerBadge');
+    const qTimeLeftEl = document.getElementById('qTimeLeft');
+
+    document.getElementById('speedChallengeToggle').addEventListener('click', (e) => {
+      qSpeedMode = !qSpeedMode;
+      playTone('click');
+      e.currentTarget.textContent = qSpeedMode ? '⚡ Tantangan Waktu: Aktif (20s)' : '⚡ Tantangan Waktu: Mati';
+      if (qSpeedMode) {
+        e.currentTarget.classList.add('bg-[#D93829]', 'text-[#FFFDF9]');
+      } else {
+        e.currentTarget.classList.remove('bg-[#D93829]', 'text-[#FFFDF9]');
+      }
+      startQuiz();
+    });
+
+    document.querySelectorAll('.quiz-lvl-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        qLevel = btn.dataset.level;
+        playTone('click');
+        document.querySelectorAll('.quiz-lvl-btn').forEach(b => {
+          b.classList.remove('bg-[#246EB9]', 'text-[#FFFDF9]', 'border-2', 'border-[#3E2C23]');
+        });
+        btn.classList.add('bg-[#246EB9]', 'text-[#FFFDF9]', 'border-2', 'border-[#3E2C23]');
+        startQuiz();
+      });
+    });
+
+    function startQuiz() {
+      clearInterval(qTimerInterval);
+      qQuestions = shuffleArray(QUIZ_BY_LEVEL[qLevel]);
+      qIndex = 0;
+      qScore = 0;
+      renderQuiz();
+    }
+
+    function startQuestionCountdown() {
+      clearInterval(qTimerInterval);
+      if (!qSpeedMode) {
+        qTimerBadge.classList.add('hidden');
+        return;
+      }
+      qTimeLeft = 20;
+      qTimeLeftEl.textContent = qTimeLeft;
+      qTimerBadge.classList.remove('hidden');
+
+      qTimerInterval = setInterval(() => {
+        if (qAnsweredCurrent) {
+          clearInterval(qTimerInterval);
+          return;
+        }
+        qTimeLeft--;
+        qTimeLeftEl.textContent = qTimeLeft;
+        if (qTimeLeft <= 0) {
+          clearInterval(qTimerInterval);
+          handleQuizTimeout();
+        }
+      }, 1000);
+    }
+
+    function handleQuizTimeout() {
+      if (qAnsweredCurrent) return;
+      qAnsweredCurrent = true;
+      const item = qQuestions[qIndex];
+      const optButtons = qBox.querySelectorAll('.choice-tile');
+      const explainBox = document.getElementById('qExplain');
+      const nextWrap = document.getElementById('qNextWrap');
+
+      optButtons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === item.a) b.classList.add('correct');
+      });
+
+      playTone('wrong');
+      explainBox.className = 'rounded-xl p-4 font-bold text-sm sm:text-base bg-[#FBE0DD] border-2 border-[#3E2C23] text-[#7A180F]';
+      explainBox.innerHTML = `⏰ <b>Waktu Habis!</b> ${item.exp}`;
+      explainBox.classList.remove('hidden');
+      nextWrap.classList.remove('hidden');
+    }
+
+    function renderQuiz() {
+      clearInterval(qTimerInterval);
+      qAnsweredCurrent = false;
+      const pct = (qIndex / qQuestions.length) * 100;
+      qBar.style.width = `${pct}%`;
+      qScoreText.textContent = `Benar: ${qScore}`;
+
+      if (qIndex >= qQuestions.length) {
+        qTimerBadge.classList.add('hidden');
+        if (qScore > appState.bestQuizScore) {
+          appState.bestQuizScore = qScore;
+          appState.bestQuizTotal = qQuestions.length;
+        }
+        qStepText.textContent = 'Kuis Selesai!';
+        let trophy = '🥉';
+        let rankTitle = 'Pemula Semangat!';
+        let msg = 'Terus baca kartu di bab sebelumnya agar nilaimu makin tinggi ya!';
+
+        if (qScore === qQuestions.length) {
+          trophy = '🏆';
+          rankTitle = 'Trofi Emas: Jagoan Pancasila!';
+          msg = 'Sempurna! Kamu berhasil menjawab semua pertanyaan dengan tepat!';
+          playTone('win');
+          launchConfetti(105);
+          addStars(5, qBox);
+        } else if (qScore >= 4) {
+          trophy = '🥈';
+          rankTitle = 'Trofi Perak: Anak Hebat!';
+          msg = 'Bagus sekali! Sedikit lagi kamu bisa meraih Trofi Emas!';
+          playTone('correct');
+          launchConfetti(50);
+          addStars(3, qBox);
+        } else {
+          playTone('click');
+          addStars(1, qBox);
+        }
+
+        qBox.innerHTML = `
+          <div class="text-center py-4 space-y-4">
+            <div class="text-7xl animate-bob">${trophy}</div>
+            <div class="inline-block bg-[#F4A226] text-[#2E1F16] border-2 border-[#3E2C23] font-fredoka font-bold px-4 py-1 rounded-xl text-sm sm:text-base">
+              ${rankTitle}
+            </div>
+            <h3 class="font-fredoka text-2xl sm:text-3xl font-bold">
+              Skor Akhir: ${qScore} dari ${qQuestions.length}
+            </h3>
+            <p class="ink-muted font-bold max-w-md mx-auto">${msg}</p>
+            <div class="pt-2 flex flex-wrap justify-center gap-3">
+              <button id="qRestartBtn" class="btn-block btn-turmeric text-base sm:text-lg px-7 py-3">
+                <span>🔄</span> Ulangi Kuis
+              </button>
+              <button id="qOpenCertBtn" class="btn-block btn-pandan text-base sm:text-lg px-7 py-3">
+                <span>🏅</span> Unduh Sertifikat
+              </button>
+            </div>
+          </div>
+        `;
+        document.getElementById('qRestartBtn').addEventListener('click', () => {
+          playTone('click');
+          startQuiz();
+        });
+        document.getElementById('qOpenCertBtn').addEventListener('click', openCertModal);
+        return;
+      }
+
+      const item = qQuestions[qIndex];
+      qStepText.textContent = `Pertanyaan ${qIndex + 1} dari ${qQuestions.length} (Level ${qLevel.toUpperCase()})`;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      qBox.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <h3 class="font-fredoka text-xl sm:text-2xl font-bold leading-snug">
+              ${item.q}
+            </h3>
+            <button type="button" id="speakQuizBtn" class="shrink-0 px-3 py-1.5 rounded-xl bg-[#F4A226] hover:brightness-105 text-[#2E1F16] text-xs font-extrabold border-2 border-[#3E2C23] border-b-4 transition active:translate-y-0.5">
+              🔊 Dengarkan
+            </button>
+          </div>
+          <div id="qOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            ${item.o.map((optText, idx) => `
+              <button type="button" class="choice-tile" data-idx="${idx}">
+                <span class="w-8 h-8 rounded-lg bg-[#F4A226] text-[#2E1F16] font-fredoka font-bold flex items-center justify-center shrink-0 border-2 border-[#3E2C23]">
+                  ${letters[idx]}
+                </span>
+                <span>${optText}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div id="qExplain" class="hidden rounded-xl p-4 font-bold text-sm sm:text-base border-2 border-[#3E2C23]"></div>
+          <div id="qNextWrap" class="hidden pt-2 text-right">
+            <button id="qNextBtn" class="btn-block btn-sea px-6 py-3 text-base">
+              ${qIndex + 1 >= qQuestions.length ? 'Lihat Hasil Trophy 🏆' : 'Pertanyaan Berikutnya ➜'}
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('speakQuizBtn').addEventListener('click', () => {
+        playTone('click');
+        const optsSpeech = item.o.map((t, i) => `Pilihan ${letters[i]}, ${t}`).join('. ');
+        speakText(`${item.q}. ${optsSpeech}`);
+      });
+
+      const optButtons = qBox.querySelectorAll('.choice-tile');
+      const explainBox = document.getElementById('qExplain');
+      const nextWrap = document.getElementById('qNextWrap');
+
+      optButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (qAnsweredCurrent) return;
+          qAnsweredCurrent = true;
+          clearInterval(qTimerInterval);
+
+          const chosenIdx = Number(btn.dataset.idx);
+          const isRight = chosenIdx === item.a;
+
+          optButtons.forEach((b, i) => {
+            b.disabled = true;
+            if (i === item.a) b.classList.add('correct');
+          });
+
+          if (isRight) {
+            qScore++;
+            const speedBonus = qSpeedMode && qTimeLeft >= 10 ? 2 : 1;
+            if (qScore > appState.bestQuizScore) {
+              appState.bestQuizScore = qScore;
+              appState.bestQuizTotal = qQuestions.length;
+            }
+            addStars(speedBonus, btn);
+            playTone('correct');
+            launchConfetti(25);
+            const bonusNote = speedBonus > 1 ? ' (+2 Bintang Kilat!)' : '';
+            explainBox.className = 'rounded-xl p-4 font-bold text-sm sm:text-base bg-[#DDF3E6] border-2 border-[#3E2C23] text-[#15492D]';
+            explainBox.innerHTML = `✅ <b>Benar!${bonusNote}</b> ${item.exp}`;
+          } else {
+            btn.classList.add('wrong');
+            playTone('wrong');
+            explainBox.className = 'rounded-xl p-4 font-bold text-sm sm:text-base bg-[#FBE0DD] border-2 border-[#3E2C23] text-[#7A180F]';
+            explainBox.innerHTML = `❌ <b>Belum tepat.</b> ${item.exp}`;
+          }
+
+          qScoreText.textContent = `Benar: ${qScore}`;
+          explainBox.classList.remove('hidden');
+          nextWrap.classList.remove('hidden');
+        });
+      });
+
+      document.getElementById('qNextBtn').addEventListener('click', () => {
+        playTone('click');
+        qIndex++;
+        renderQuiz();
+      });
+
+      startQuestionCountdown();
+    }
+
+    /* ==========================================================================
+       13. ASISTEN BELAJAR "KAK GARUDA" (SMART ADVICE & GLOSARIUM PKn)
+       ========================================================================== */
+    const buddyPanel = document.getElementById('buddyPanel');
+    document.getElementById('toggleBuddyBtn').addEventListener('click', () => {
+      playTone('click');
+      buddyPanel.classList.toggle('hidden');
+      updateSmartBuddyAdvice();
+    });
+
+    document.getElementById('closeBuddyBtn').addEventListener('click', () => {
+      buddyPanel.classList.add('hidden');
+    });
+
+    document.querySelectorAll('.buddy-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playTone('click');
+        const tab = btn.dataset.buddyTab;
+        document.querySelectorAll('.buddy-tab-btn').forEach(b => {
+          b.classList.remove('bg-[#D93829]', 'text-[#FFFDF9]', 'border', 'border-[#3E2C23]');
+        });
+        btn.classList.add('bg-[#D93829]', 'text-[#FFFDF9]', 'border', 'border-[#3E2C23]');
+
+        document.getElementById('buddyRekomendasiTab').classList.toggle('hidden', tab !== 'rekomendasi');
+        document.getElementById('buddyKamusTab').classList.toggle('hidden', tab !== 'kamus');
+      });
+    });
+
+    function updateSmartBuddyAdvice() {
+      const box = document.getElementById('smartAdviceBox');
+      const link = document.getElementById('smartAdviceLink');
+      if (!box || !link) return;
+
+      if (appState.flippedSilas.length < 5) {
+        box.innerHTML = `Halo <b>${appState.name}</b>! Kamu baru membuka <b>${appState.flippedSilas.length}/5</b> kartu sila Pancasila. Yuk balik semua kartunya untuk tahu arti dan contoh sikapnya!`;
+        link.href = '#pancasila';
+        link.innerHTML = '<span>⭐</span> Buka Bab 5 Sila';
+      } else if (appState.solvedPuzzles.length < 5) {
+        box.innerHTML = `Keren! Sekarang ayo uji ingatanmu dengan menyusun potongan bunyi Pancasila di <b>Bab Susun Sila</b> (${appState.solvedPuzzles.length}/5 selesai).`;
+        link.href = '#susun-sila';
+        link.innerHTML = '<span>🧩</span> Main Susun Sila';
+      } else if (appState.exploredRegions.length < 6) {
+        box.innerHTML = `Peta Nusantara menunggumu! Masih ada <b>${6 - appState.exploredRegions.length} wilayah pulau</b> lagi di Indonesia yang belum kamu jelajahi.`;
+        link.href = '#bhinneka';
+        link.innerHTML = '<span>🗺️</span> Jelajahi Peta Nusantara';
+      } else if (appState.completedCases.length < 5) {
+        box.innerHTML = `Mari berlatih sikap terpuji! Kamu sudah menyelesaikan <b>${appState.completedCases.length}/5</b> studi kasus sehari-hari.`;
+        link.href = '#sikap';
+        link.innerHTML = '<span>🤔</span> Latihan Studi Kasus';
+      } else if (appState.bestQuizScore < 6) {
+        box.innerHTML = `Semua materi sudah kamu pelajari! Saatnya meraih nilai sempurna (6/6) di <b>Kuis Jagoan Pancasila</b>!`;
+        link.href = '#kuis';
+        link.innerHTML = '<span>🏆</span> Tantang Kuis Akhir';
+      } else {
+        box.innerHTML = `Luar biasa, <b>${appState.name}</b>! Kamu telah menguasai seluruh materi PKn dengan gemilang. Jangan lupa unduh Sertifikat PNG-mu!`;
+        link.href = '#prestasi';
+        link.innerHTML = '<span>🏅</span> Lihat Prestasi & Sertifikat';
+      }
+    }
+
+    function renderGlossary(filterText = '') {
+      const list = document.getElementById('glossaryList');
+      const q = filterText.trim().toLowerCase();
+      const filtered = GLOSSARY_TERMS.filter(g =>
+        g.term.toLowerCase().includes(q) || g.def.toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<div class="text-xs font-bold ink-muted text-center py-3">Istilah tidak ditemukan.</div>';
+        return;
+      }
+
+      list.innerHTML = filtered.map((g, i) => `
+        <div class="p-2.5 rounded-xl bg-[#FAF4E8] text-[#3E2C23] border-2 border-[#3E2C23] space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-fredoka font-bold text-sm text-[#9E2216]">${g.term}</span>
+            <button type="button" data-gterm="${i}" class="px-2 py-0.5 rounded bg-[#F4A226] text-[#2E1F16] border border-[#3E2C23] text-[10px] font-extrabold">
+              🔊 Dengar
+            </button>
+          </div>
+          <p class="text-xs font-bold leading-snug">${g.def}</p>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-gterm]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = filtered[Number(btn.dataset.gterm)];
+          playTone('click');
+          speakText(`${item.term}. Artinya: ${item.def}`);
+        });
+      });
+    }
+
+    document.getElementById('glossarySearchInput').addEventListener('input', (e) => {
+      renderGlossary(e.target.value);
+    });
+
+    /* ==========================================================================
+       14. PAPAN PRESTASI (8 LENCANA), RAPOR BELAJAR & SERTIFIKAT PNG
+       ========================================================================== */
+    function showBadgeToast(badge) {
+      const toast = document.getElementById('badgeToast');
+      document.getElementById('badgeToastIcon').textContent = badge.icon;
+      document.getElementById('badgeToastTitle').textContent = badge.title;
+      toast.classList.remove('hidden');
+      playTone('win');
+      launchConfetti(45);
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3600);
+    }
+
+    function checkAllBadges() {
+      const conditions = {
+        sila_explorer: appState.flippedSilas.length >= 5,
+        puzzle_master: appState.solvedPuzzles.length >= 5,
+        bhinneka_duta: appState.exploredRegions.length >= 4,
+        case_hero: appState.completedCases.length >= 3,
+        case_master: appState.completedCases.length >= 5,
+        game_winner: appState.bestGameScore >= 6,
+        quiz_gold: appState.bestQuizScore >= 6,
+        star_collector: appState.stars >= 25
+      };
+
+      let newlyUnlocked = null;
+      BADGES_DATA.forEach(b => {
+        if (conditions[b.id] && !appState.unlockedBadges.includes(b.id)) {
+          appState.unlockedBadges.push(b.id);
+          newlyUnlocked = b;
+        }
+      });
+
+      if (newlyUnlocked) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (e) {}
+        showBadgeToast(newlyUnlocked);
+      }
+
+      renderBadgesGrid();
+    }
+
+    function renderBadgesGrid() {
+      const grid = document.getElementById('badgesGrid');
+      document.getElementById('badgeCountText').textContent = `Terkumpul: ${appState.unlockedBadges.length}/${BADGES_DATA.length} Lencana`;
+
+      grid.innerHTML = BADGES_DATA.map(b => {
+        const unlocked = appState.unlockedBadges.includes(b.id);
+        return `
+          <div class="p-4 text-center transition ${
+            unlocked
+              ? 'craft-card'
+              : 'craft-subcard border-dashed opacity-70 grayscale'
+          }">
+            <div class="w-14 h-14 mx-auto rounded-xl flex items-center justify-center text-3xl mb-2 border-2 border-[#3E2C23] ${
+              unlocked ? 'bg-[#F4A226]' : 'bg-black/10'
+            }">
+              ${unlocked ? b.icon : '🔒'}
+            </div>
+            <div class="font-fredoka font-bold text-sm sm:text-base leading-tight">${b.title}</div>
+            <p class="text-xs font-bold mt-1 ink-muted">${b.desc}</p>
+            <div class="mt-2.5">
+              <span class="inline-block px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold uppercase border border-[#3E2C23] ${
+                unlocked ? 'bg-[#2B8A57] text-[#FFFDF9]' : 'bg-[#F6EEDD] text-[#6E584B]'
+              }">
+                ${unlocked ? '✅ Tercapai' : 'Terkunci'}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Modal Profil Siswa
+    const profileModal = document.getElementById('profileModal');
+    let selectedTempAvatar = appState.avatar;
+
+    function openProfileModal() {
+      playTone('click');
+      document.getElementById('studentNameInput').value = appState.name;
+      document.getElementById('studentClassSelect').value = appState.studentClass;
+      selectedTempAvatar = appState.avatar;
+
+      const grid = document.getElementById('avatarPickerGrid');
+      grid.innerHTML = AVATAR_LIST.map(av => `
+        <button type="button" data-av="${av.emoji}" title="${av.name}" class="av-pick-btn p-2 rounded-xl border-2 border-[#3E2C23] flex flex-col items-center transition ${
+          av.emoji === selectedTempAvatar
+            ? 'bg-[#F4A226] text-[#2E1F16] border-b-4 scale-105'
+            : 'bg-[#FAF4E8] text-[#3E2C23] hover:bg-[#F6EEDD]'
+        }">
+          <span class="text-2xl">${av.emoji}</span>
+          <span class="text-[9px] font-extrabold truncate w-full text-center mt-0.5">${av.name.split(' ')[0]}</span>
+        </button>
+      `).join('');
+
+      grid.querySelectorAll('.av-pick-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playTone('click');
+          selectedTempAvatar = btn.dataset.av;
+          grid.querySelectorAll('.av-pick-btn').forEach(b => {
+            b.classList.remove('bg-[#F4A226]', 'text-[#2E1F16]', 'border-b-4', 'scale-105');
+            b.classList.add('bg-[#FAF4E8]', 'text-[#3E2C23]');
+          });
+          btn.classList.add('bg-[#F4A226]', 'text-[#2E1F16]', 'border-b-4', 'scale-105');
+          btn.classList.remove('bg-[#FAF4E8]', 'text-[#3E2C23]');
+        });
+      });
+
+      profileModal.classList.remove('hidden');
+      profileModal.classList.add('flex');
+    }
+
+    document.getElementById('openProfileBtn').addEventListener('click', openProfileModal);
+    document.getElementById('closeProfileBtn').addEventListener('click', () => {
+      profileModal.classList.add('hidden');
+      profileModal.classList.remove('flex');
+    });
+
+    document.getElementById('saveProfileBtn').addEventListener('click', () => {
+      const cleanName = document.getElementById('studentNameInput').value.trim();
+      appState.name = cleanName || 'Siswa Hebat';
+      appState.studentClass = document.getElementById('studentClassSelect').value;
+      appState.avatar = selectedTempAvatar;
+      saveProgress();
+      playTone('correct');
+      profileModal.classList.add('hidden');
+      profileModal.classList.remove('flex');
+    });
+
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      appState = { ...DEFAULT_STATE };
+      saveProgress();
+      playTone('click');
+      profileModal.classList.add('hidden');
+      profileModal.classList.remove('flex');
+      initPuzzleForSila(1);
+      renderRegionExplorer();
+      renderCaseStudy();
+      startHakKewajibanGame();
+      startQuiz();
+    });
+
+    // Modal Rapor Belajar
+    const raporModal = document.getElementById('raporModal');
+
+    function openRaporModal() {
+      playTone('click');
+      document.getElementById('raporAvatar').textContent = appState.avatar;
+      document.getElementById('raporName').textContent = appState.name;
+      document.getElementById('raporClass').textContent = appState.studentClass;
+      document.getElementById('raporStars').textContent = appState.stars;
+      document.getElementById('raporSilaStat').textContent = `${appState.flippedSilas.length} / 5 Sila`;
+      document.getElementById('raporPuzzleStat').textContent = `${appState.solvedPuzzles.length} / 5 Sila`;
+      document.getElementById('raporRegionStat').textContent = `${appState.exploredRegions.length} / 6 Wilayah`;
+      document.getElementById('raporCaseStat').textContent = `${appState.completedCases.length} / 5 Kasus`;
+      document.getElementById('raporGameStat').textContent = `Skor ${appState.bestGameScore} / 8`;
+      document.getElementById('raporQuizStat').textContent = appState.bestQuizScore > 0
+        ? `${appState.bestQuizScore} / ${appState.bestQuizTotal} Benar`
+        : 'Belum dikerjakan';
+
+      const badgesList = document.getElementById('raporBadgesList');
+      if (appState.unlockedBadges.length === 0) {
+        badgesList.innerHTML = '<span class="text-xs font-bold text-[#6E584B]">Belum ada lencana terbuka. Ayo selesaikan materi & kuis!</span>';
+      } else {
+        badgesList.innerHTML = appState.unlockedBadges.map(id => {
+          const b = BADGES_DATA.find(item => item.id === id);
+          return b ? `<span class="px-3 py-1 rounded-lg bg-[#F4A226] border-2 border-[#3E2C23] text-[#2E1F16] text-xs font-extrabold">${b.icon} ${b.title}</span>` : '';
+        }).join('');
+      }
+
+      raporModal.classList.remove('hidden');
+      raporModal.classList.add('flex');
+    }
+
+    document.getElementById('openRaporBtn').addEventListener('click', openRaporModal);
+    document.getElementById('openRaporBtn2').addEventListener('click', openRaporModal);
+    document.getElementById('closeRaporBtn').addEventListener('click', () => {
+      raporModal.classList.add('hidden');
+      raporModal.classList.remove('flex');
+    });
+    document.getElementById('printRaporBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    // Generator Sertifikat Kelulusan Pancasila (Kanvas PNG)
+    const certModal = document.getElementById('certModal');
+    const certCanvas = document.getElementById('certCanvas');
+
+    function drawCertificateCanvas() {
+      const ctx = certCanvas.getContext('2d');
+      const W = certCanvas.width;
+      const H = certCanvas.height;
+
+      // Latar kertas gading hangat
+      ctx.fillStyle = '#FFFDF9';
+      ctx.fillRect(0, 0, W, H);
+
+      // Bingkai luar merah bendera & emas kunyit
+      ctx.strokeStyle = '#3E2C23';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(18, 18, W - 36, H - 36);
+
+      ctx.strokeStyle = '#D93829';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(34, 34, W - 68, H - 68);
+
+      ctx.strokeStyle = '#F4A226';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(48, 48, W - 96, H - 96);
+
+      // Ornamen motif batik geometris kawung di keempat sudut
+      const corners = [
+        [82, 82],
+        [W - 82, 82],
+        [82, H - 82],
+        [W - 82, H - 82]
+      ];
+      corners.forEach(([cx, cy]) => {
+        ctx.fillStyle = '#F4A226';
+        ctx.strokeStyle = '#3E2C23';
+        ctx.lineWidth = 3;
+        for (let a = 0; a < 4; a++) {
+          const rad = (a * Math.PI) / 2;
+          ctx.beginPath();
+          ctx.ellipse(cx + Math.cos(rad) * 14, cy + Math.sin(rad) * 14, 12, 7, rad, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#D93829';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      // Pita Merah Putih di atas
+      ctx.fillStyle = '#D93829';
+      ctx.fillRect(W / 2 - 140, 74, 140, 14);
+      ctx.fillStyle = '#FFFDF9';
+      ctx.fillRect(W / 2, 74, 140, 14);
+      ctx.strokeStyle = '#3E2C23';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(W / 2 - 140, 74, 280, 14);
+
+      // Judul Sertifikat
+      ctx.fillStyle = '#D93829';
+      ctx.font = 'bold 46px Fredoka, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SERTIFIKAT PENGHARGAAN', W / 2, 142);
+
+      ctx.fillStyle = '#6E584B';
+      ctx.font = 'bold 20px Nunito, sans-serif';
+      ctx.fillText('BUKU CERITA PANCASILA & BHINNEKA TUNGGAL IKA · SEKOLAH DASAR', W / 2, 178);
+
+      // Avatar & Medali
+      ctx.fillStyle = '#FAF4E8';
+      ctx.beginPath();
+      ctx.arc(W / 2, 248, 46, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#3E2C23';
+      ctx.stroke();
+
+      ctx.font = '54px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+      ctx.fillText(appState.avatar, W / 2, 266);
+
+      ctx.fillStyle = '#3E2C23';
+      ctx.font = 'bold 20px Nunito, sans-serif';
+      ctx.fillText('Diberikan dengan bangga kepada:', W / 2, 326);
+
+      // Nama Siswa
+      ctx.fillStyle = '#174B82';
+      ctx.font = 'bold 50px Fredoka, sans-serif';
+      ctx.fillText(appState.name, W / 2, 386);
+
+      // Garis bawah nama
+      ctx.strokeStyle = '#F4A226';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - 220, 400);
+      ctx.lineTo(W / 2 + 220, 400);
+      ctx.stroke();
+
+      // Kelas & Predikat
+      let predikat = 'Pelajar Pancasila Berkarakter';
+      if (appState.unlockedBadges.length >= 6 || appState.stars >= 25) {
+        predikat = 'Duta Utama Pancasila & Kebhinekaan';
+      } else if (appState.unlockedBadges.length >= 3 || appState.stars >= 10) {
+        predikat = 'Teladan Pengamal Nilai Pancasila';
+      }
+
+      ctx.fillStyle = '#3E2C23';
+      ctx.font = 'bold 22px Nunito, sans-serif';
+      ctx.fillText(`${appState.studentClass} · Predikat: ${predikat}`, W / 2, 442);
+
+      // Kotak Capaian
+      ctx.fillStyle = '#FAF4E8';
+      ctx.strokeStyle = '#3E2C23';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(140, 470, W - 280, 74, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#3E2C23';
+      ctx.font = 'bold 21px Fredoka, sans-serif';
+      ctx.fillText(
+        `⭐ ${appState.stars} Bintang   ·   🎖️ ${appState.unlockedBadges.length}/${BADGES_DATA.length} Lencana   ·   🏆 Kuis ${appState.bestQuizScore}/${appState.bestQuizTotal}`,
+        W / 2,
+        515
+      );
+
+      // Tanggal & Tanda Tangan Simbolis
+      const todayStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      ctx.fillStyle = '#6E584B';
+      ctx.font = 'bold 17px Nunito, sans-serif';
+      ctx.fillText(`Diterbitkan pada ${todayStr} · Belajar PKn Seru 3D`, W / 2, 608);
+    }
+
+    function openCertModal() {
+      playTone('win');
+      drawCertificateCanvas();
+      raporModal.classList.add('hidden');
+      raporModal.classList.remove('flex');
+      certModal.classList.remove('hidden');
+      certModal.classList.add('flex');
+    }
+
+    document.getElementById('openCertBtn').addEventListener('click', openCertModal);
+    document.getElementById('raporToCertBtn').addEventListener('click', openCertModal);
+    document.getElementById('closeCertBtn').addEventListener('click', () => {
+      certModal.classList.add('hidden');
+      certModal.classList.remove('flex');
+    });
+
+    document.getElementById('downloadCertPngBtn').addEventListener('click', () => {
+      playTone('correct');
+      const link = document.createElement('a');
+      const safeName = appState.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'siswa';
+      link.download = `sertifikat-pancasila-${safeName}.png`;
+      link.href = certCanvas.toDataURL('image/png');
+      link.click();
+    });
+
+    // Top Utility Controls
+    document.getElementById('soundToggle').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.currentTarget.textContent = soundEnabled ? '🔊' : '🔇';
+      if (!soundEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (soundEnabled) playTone('click');
+    });
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      appState.darkMode = !appState.darkMode;
+      playTone('click');
+      saveProgress();
+    });
+
+    document.getElementById('projectorToggle').addEventListener('click', (e) => {
+      const isProj = document.documentElement.classList.toggle('projector-mode');
+      playTone('click');
+      e.currentTarget.classList.toggle('bg-[#D93829]', isProj);
+      e.currentTarget.classList.toggle('bg-[#246EB9]', !isProj);
+    });
+
+    /* ==========================================================================
+       15. INISIALISASI SAAT HALAMAN DIMUAT
+       ========================================================================== */
+    window.addEventListener('load', () => {
+      updateTopUI();
+      initScrollReveal();
+      initThreeStage();
+      renderDailyMissions();
+      initPuzzleForSila(1);
+      renderRegionExplorer();
+      renderCaseStudy();
+      startHakKewajibanGame();
+      startQuiz();
+      renderGlossary();
+      updateSmartBuddyAdvice();
+      checkAllBadges();
+    });
+  </script>
+</body>
+</html>
